@@ -559,11 +559,20 @@
         <button id="btnCloseAiModal" type="button" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <p class="text-xs text-slate-600 leading-relaxed">
-        <strong>Tùy chọn:</strong> Không nhập key vẫn dùng đầy đủ mọi tính năng (tự so khớp <code class="bg-slate-100 px-1 rounded">A/B/C/D</code> và giáo viên chấm chia đôi). Khi dán Gemini API key của riêng bạn, nút <em>AI đọc đề</em> và <em>AI chấm &amp; nhận xét</em> sẽ gọi trực tiếp <strong>Gemini 2.5 Flash</strong>. Key chỉ lưu trong trình duyệt của bạn.
+        <strong>Tùy chọn:</strong> Không nhập key vẫn dùng đầy đủ mọi tính năng (tự so khớp <code class="bg-slate-100 px-1 rounded">A/B/C/D</code> và giáo viên chấm chia đôi). Khi dán Gemini API key của riêng bạn, nút <em>AI đọc đề</em> và <em>AI chấm &amp; nhận xét</em> sẽ gọi trực tiếp model Gemini bạn chọn bên dưới. Key chỉ lưu trong trình duyệt của bạn.
       </p>
       <div>
         <label for="inpGeminiKey" class="block text-xs font-semibold text-slate-700 mb-1">Gemini API Key</label>
         <input id="inpGeminiKey" type="password" placeholder="AIza..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+      </div>
+      <div>
+        <label for="selGeminiModel" class="block text-xs font-semibold text-slate-700 mb-1">Model Gemini</label>
+        <select id="selGeminiModel" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500">
+          <option value="gemini-3.8-flash">gemini-3.8-flash (Mới nhất, khuyến nghị)</option>
+          <option value="gemini-3.6-flash">gemini-3.6-flash (Ổn định)</option>
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Nhanh &amp; tiết kiệm)</option>
+          <option value="gemini-3.5-flash">gemini-3.5-flash (Tự chuyển sang 3.6 Flash)</option>
+        </select>
       </div>
       <div class="flex items-center justify-between pt-1">
         <button id="btnClearGeminiKey" type="button" class="text-xs font-medium text-rose-600 hover:underline">Xóa key</button>
@@ -587,6 +596,8 @@
       const SUPABASE_KEY = 'sb_publishable_l_Tn6DpBn4082P39kKs_0A_oIOlILmU';
       const SESSION_KEY = 'baitappro_online_uid_v1';
       const AI_KEY_STORAGE = 'baitappro_gemini_key';
+      const AI_MODEL_STORAGE = 'baitappro_gemini_model';
+      const DEFAULT_GEMINI_MODEL = 'gemini-3.8-flash';
 
       const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -645,6 +656,12 @@
           else localStorage.removeItem(AI_KEY_STORAGE);
         } catch (e) { /* ignore */ }
         updateAiStatusDot();
+      }
+      function getGeminiModel() {
+        try { return localStorage.getItem(AI_MODEL_STORAGE) || DEFAULT_GEMINI_MODEL; } catch (e) { return DEFAULT_GEMINI_MODEL; }
+      }
+      function setGeminiModel(model) {
+        try { localStorage.setItem(AI_MODEL_STORAGE, (model || DEFAULT_GEMINI_MODEL).trim()); } catch (e) { /* ignore */ }
       }
       function updateAiStatusDot() {
         const dot = document.getElementById('aiStatusDot');
@@ -1554,7 +1571,8 @@
       async function callGeminiAPI(parts) {
         const apiKey = getGeminiKey();
         if (!apiKey) { openAiModal(); throw new Error('NO_KEY'); }
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const model = getGeminiModel();
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
         const resp = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -1674,6 +1692,7 @@
       // ==================== MODALS ====================
       function openAiModal() {
         document.getElementById('inpGeminiKey').value = getGeminiKey();
+        document.getElementById('selGeminiModel').value = getGeminiModel();
         document.getElementById('aiModal').classList.remove('hidden');
       }
       function closeAiModal() { document.getElementById('aiModal').classList.add('hidden'); }
@@ -1964,9 +1983,11 @@
         document.getElementById('btnCancelAiModal').addEventListener('click', closeAiModal);
         document.getElementById('btnSaveGeminiKey').addEventListener('click', () => {
           const val = document.getElementById('inpGeminiKey').value.trim();
+          const model = document.getElementById('selGeminiModel').value;
           setGeminiKey(val);
+          setGeminiModel(model);
           closeAiModal();
-          showToast(val ? 'Đã lưu Gemini API key.' : 'Đã xóa API key.', 'success');
+          showToast(val ? `Đã lưu Gemini API key (${model}).` : 'Đã xóa API key.', 'success');
         });
         document.getElementById('btnClearGeminiKey').addEventListener('click', () => {
           setGeminiKey('');
