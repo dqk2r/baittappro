@@ -536,25 +536,27 @@
         </button>
       </div>
 
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-end justify-between gap-4">
-        <div class="flex flex-wrap items-end gap-3 flex-1 min-w-[240px]">
-          <div class="flex-1 min-w-[180px] max-w-xs">
-            <div class="text-xs font-semibold text-slate-700 mb-1">Học sinh đang đăng nhập</div>
-            <div id="stLoggedName" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-800 truncate">—</div>
-          </div>
-          <div class="flex-1 min-w-[220px] max-w-md">
-            <label for="selStudentAssignment" class="block text-xs font-semibold text-slate-700 mb-1">Chọn bài tập</label>
-            <select id="selStudentAssignment" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30"></select>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3 min-w-0">
+          <button type="button" id="btnBackToStudentList" class="hidden px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700 transition flex items-center gap-1.5 shrink-0">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span>Quay lại danh sách</span>
+          </button>
+          <div class="min-w-0">
+            <div class="text-[11px] font-semibold text-slate-500">Học sinh đang đăng nhập</div>
+            <div id="stLoggedName" class="text-sm font-bold text-slate-800 truncate">—</div>
           </div>
         </div>
         <div id="studentScoreSummary" class="hidden px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold flex items-center gap-2"></div>
       </div>
 
+      <div id="studentListPanel" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+
       <div id="studentEmptyState" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-500">
         <p id="studentEmptyMsg" class="text-sm font-medium">Không có bài tập nào trong mục này.</p>
       </div>
 
-      <div id="studentWorkspace" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div id="studentWorkspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <div class="lg:col-span-6 space-y-4">
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
             <div class="flex items-start justify-between gap-2">
@@ -705,7 +707,8 @@
       let authRole = 'teacher';
       let authMode = 'login';
       let teacherTab = 'create';
-      let studentTab = 'unsubmitted'; // 'unsubmitted' | 'submitted' | 'graded' | 'overdue' // 'create' | 'manage' | 'grading' | 'students'
+      let studentTab = 'unsubmitted'; // 'unsubmitted' | 'submitted' | 'graded' | 'overdue'
+      let selectedStudentAssignmentId = null;
       let manageClassFilter = 'ALL';
       let targetMode = 'all'; // 'all' | 'classes' | 'students'
       let selectedAssignmentId = null;
@@ -896,13 +899,29 @@
         return [...set].sort((a, b) => a.localeCompare(b, 'vi'));
       }
 
+      function getActiveStudentIds() {
+        return new Set(state.users.map(u => u.id));
+      }
+
+      function getTeacherSubmissionsForCount(subs) {
+        if (!currentUser || currentUser.role !== 'teacher') return subs;
+        const activeIds = getActiveStudentIds();
+        return subs.filter(s => !s.studentId || activeIds.has(s.studentId));
+      }
+
       function getAssignmentTargetLabel(asg) {
         const hasClasses = asg.targetClasses && asg.targetClasses.length > 0;
-        const hasStudents = asg.targetStudentIds && asg.targetStudentIds.length > 0;
+        const rawStudents = Array.isArray(asg.targetStudentIds) ? asg.targetStudentIds : [];
+        const hasStudents = rawStudents.length > 0;
         if (!hasClasses && !hasStudents) return 'Tất cả HS';
         const parts = [];
         if (hasClasses) parts.push('Lớp: ' + asg.targetClasses.join(', '));
-        if (hasStudents) parts.push(`${asg.targetStudentIds.length} HS chỉ định`);
+        if (hasStudents) {
+          const validCount = (currentUser && currentUser.role === 'teacher')
+            ? rawStudents.filter(id => getActiveStudentIds().has(id)).length
+            : rawStudents.length;
+          parts.push(`${validCount} HS chỉ định`);
+        }
         return parts.join(' · ');
       }
 
@@ -1122,7 +1141,7 @@
       }
 
       function updatePendingBadge() {
-        const count = state.submissions.filter(s => s.status !== 'graded').length;
+        const count = getTeacherSubmissionsForCount(state.submissions).filter(s => s.status !== 'graded').length;
         const badge = document.getElementById('pendingBadge');
         if (badge) {
           badge.textContent = count;
@@ -1194,13 +1213,23 @@
           btn.addEventListener('click', async () => {
             const sid = btn.dataset.delStudent;
             setSyncing(true);
+            await sb.from('submissions').delete().eq('student_id', sid);
+            const affectedAssignments = state.assignments.filter(a => Array.isArray(a.targetStudentIds) && a.targetStudentIds.includes(sid));
+            for (const a of affectedAssignments) {
+              const updatedIds = a.targetStudentIds.filter(x => x !== sid);
+              await sb.from('assignments').update({ target_student_ids: updatedIds }).eq('id', a.id);
+              a.targetStudentIds = updatedIds;
+            }
             const { error } = await sb.from('app_users').delete().eq('id', sid);
             setSyncing(false);
             if (error) { showToast('Lỗi xóa học sinh: ' + error.message, 'error'); return; }
             state.users = state.users.filter(u => u.id !== sid);
+            state.submissions = state.submissions.filter(s => s.studentId !== sid);
+            updatePendingBadge();
             renderTeacherStudents();
+            renderTeacherAssignmentList();
             refreshIcons();
-            showToast('Đã xóa tài khoản học sinh.', 'info');
+            showToast('Đã xóa tài khoản học sinh và cập nhật bài tập liên quan.', 'info');
           });
         });
       }
@@ -1266,7 +1295,7 @@
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
               ${groups[gName].map(asg => {
-                const subs = state.submissions.filter(s => s.assignmentId === asg.id);
+                const subs = getTeacherSubmissionsForCount(state.submissions.filter(s => s.assignmentId === asg.id));
                 const gradedCount = subs.filter(s => s.status === 'graded').length;
                 const pendingCount = subs.length - gradedCount;
                 return `
@@ -1564,7 +1593,7 @@
           btn.className = `grade-filter px-2.5 py-1.5 rounded-md transition ${active ? 'bg-white text-brand-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`;
         });
 
-        let subs = state.submissions.filter(s => s.assignmentId === selectedGradeAssignmentId);
+        let subs = getTeacherSubmissionsForCount(state.submissions.filter(s => s.assignmentId === selectedGradeAssignmentId));
         if (gradeFilter === 'pending') subs = subs.filter(s => s.status !== 'graded');
         if (gradeFilter === 'graded') subs = subs.filter(s => s.status === 'graded');
 
@@ -1819,7 +1848,8 @@
 
       // ==================== STUDENT VIEW ====================
       function renderStudentView() {
-        const sel = document.getElementById('selStudentAssignment');
+        const listPanel = document.getElementById('studentListPanel');
+        const backBtn = document.getElementById('btnBackToStudentList');
         const empty = document.getElementById('studentEmptyState');
         const emptyMsg = document.getElementById('studentEmptyMsg');
         const workspace = document.getElementById('studentWorkspace');
@@ -1849,7 +1879,10 @@
         };
 
         if (!visibleAssignments.length) {
-          sel.innerHTML = '<option value="">Không có bài tập</option>';
+          selectedStudentAssignmentId = null;
+          listPanel.innerHTML = '';
+          listPanel.classList.add('hidden');
+          backBtn.classList.add('hidden');
           emptyMsg.textContent = emptyMessages[studentTab] || 'Không có bài tập nào.';
           empty.classList.remove('hidden');
           workspace.classList.add('hidden');
@@ -1857,17 +1890,81 @@
           return;
         }
         empty.classList.add('hidden');
+
+        // If selected assignment is no longer in this tab, return to list
+        if (selectedStudentAssignmentId && !visibleAssignments.some(a => a.id === selectedStudentAssignmentId)) {
+          selectedStudentAssignmentId = null;
+        }
+
+        // LIST MODE: show clickable cards for current tab
+        if (!selectedStudentAssignmentId) {
+          listPanel.classList.remove('hidden');
+          workspace.classList.add('hidden');
+          backBtn.classList.add('hidden');
+          summary.classList.add('hidden');
+
+          const todayStr = getTodayLocalStr();
+          listPanel.innerHTML = visibleAssignments.map(a => {
+            const sub = state.submissions.find(s => s.assignmentId === a.id && s.studentId === currentUser.id);
+            const isOverdueCard = !sub && a.dueDate && a.dueDate < todayStr;
+            let statusBadge = '';
+            let actionLabel = 'Mở bài →';
+            if (studentTab === 'graded' && sub) {
+              const total = (sub.grades || []).reduce((sum, g) => sum + (Number(g?.score) || 0), 0);
+              const max = a.answers.reduce((sum, x) => sum + (Number(x.maxScore) || 0), 0);
+              statusBadge = `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold">Đã chấm: ${roundScore(total)}/${roundScore(max)}đ</span>`;
+              actionLabel = 'Xem kết quả →';
+            } else if (studentTab === 'submitted') {
+              statusBadge = `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">Chờ GV chấm</span>`;
+              actionLabel = 'Xem / sửa bài →';
+            } else if (isOverdueCard) {
+              statusBadge = `<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[11px] font-bold">Quá hạn: ${escapeHtml(a.dueDate)}</span>`;
+              actionLabel = 'Nộp muộn →';
+            } else {
+              statusBadge = a.dueDate
+                ? `<span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">Hạn: ${escapeHtml(a.dueDate)}</span>`
+                : `<span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[11px] font-medium">Không giới hạn</span>`;
+              actionLabel = 'Nộp bài →';
+            }
+            const fileCount = getPromptFiles(a).length;
+            return `
+              <button type="button" data-open-st-asg="${escapeHtml(a.id)}" class="text-left bg-white hover:bg-brand-50/40 rounded-2xl border border-slate-200 hover:border-brand-300 p-4 shadow-xs transition flex flex-col justify-between gap-3 group cursor-pointer">
+                <div class="space-y-1.5 w-full">
+                  <div class="flex items-start justify-between gap-2">
+                    <span class="text-[11px] font-bold uppercase tracking-wide text-brand-600">${escapeHtml(a.subject || 'Bài tập')}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold shrink-0">${a.answers.length} câu</span>
+                  </div>
+                  <h3 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-brand-700 transition leading-snug">${escapeHtml(a.title)}</h3>
+                  ${a.instructions ? `<p class="text-xs text-slate-500 line-clamp-2">${escapeHtml(a.instructions)}</p>` : ''}
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100 w-full flex-wrap">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    ${statusBadge}
+                    ${fileCount > 0 ? `<span class="text-[11px] text-slate-400 font-medium flex items-center gap-0.5"><i data-lucide="paperclip" class="w-3 h-3"></i>${fileCount} file</span>` : ''}
+                  </div>
+                  <span class="text-xs font-bold text-brand-600 group-hover:translate-x-0.5 transition">${actionLabel}</span>
+                </div>
+              </button>
+            `;
+          }).join('');
+
+          listPanel.querySelectorAll('[data-open-st-asg]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              selectedStudentAssignmentId = btn.dataset.openStAsg;
+              studentDraftFiles = [];
+              renderStudentView();
+              refreshIcons();
+            });
+          });
+          return;
+        }
+
+        // DETAIL MODE: show submission/result workspace for selected assignment
+        listPanel.classList.add('hidden');
+        backBtn.classList.remove('hidden');
         workspace.classList.remove('hidden');
 
-        const curId = sel.value && visibleAssignments.some(a => a.id === sel.value)
-          ? sel.value
-          : visibleAssignments[0].id;
-
-        sel.innerHTML = visibleAssignments.map(a =>
-          `<option value="${escapeHtml(a.id)}" ${a.id === curId ? 'selected' : ''}>${escapeHtml(a.title)}</option>`
-        ).join('');
-
-        const asg = visibleAssignments.find(a => a.id === curId);
+        const asg = visibleAssignments.find(a => a.id === selectedStudentAssignmentId);
         document.getElementById('stSubject').textContent = asg.subject || 'Bài tập';
         document.getElementById('stTitle').textContent = asg.title;
         const dueEl = document.getElementById('stDueDate');
@@ -2221,6 +2318,7 @@
             isCreatingNew = false;
             teacherTab = 'create';
             studentTab = 'unsubmitted';
+            selectedStudentAssignmentId = null;
             studentDraftFiles = [];
             await loadAllDataForUser(currentUser);
             if (!state.assignments.length) { isCreatingNew = true; teacherTab = 'create'; }
@@ -2591,12 +2689,14 @@
         document.querySelectorAll('.st-status-tab').forEach(btn => {
           btn.addEventListener('click', () => {
             studentTab = btn.dataset.stTab;
+            selectedStudentAssignmentId = null;
             studentDraftFiles = [];
             renderStudentView();
             refreshIcons();
           });
         });
-        document.getElementById('selStudentAssignment').addEventListener('change', () => {
+        document.getElementById('btnBackToStudentList').addEventListener('click', () => {
+          selectedStudentAssignmentId = null;
           studentDraftFiles = [];
           renderStudentView();
           refreshIcons();
@@ -2613,7 +2713,7 @@
               const meta = await uploadFileToBucket('submission-files', currentUser.id, f);
               studentDraftFiles.push(meta);
             }
-            const asgId = document.getElementById('selStudentAssignment').value;
+            const asgId = selectedStudentAssignmentId;
             const existingSub = state.submissions.find(s => s.assignmentId === asgId && s.studentId === currentUser.id);
             renderStudentDraftFiles(existingSub);
             refreshIcons();
@@ -2638,7 +2738,7 @@
               const meta = await uploadFileToBucket('submission-files', currentUser.id, f);
               studentDraftFiles.push(meta);
             }
-            const asgId = document.getElementById('selStudentAssignment').value;
+            const asgId = selectedStudentAssignmentId;
             const existingSub = state.submissions.find(s => s.assignmentId === asgId && s.studentId === currentUser.id);
             renderStudentDraftFiles(existingSub);
             refreshIcons();
@@ -2654,7 +2754,7 @@
 
         document.getElementById('btnSubmitHomework').addEventListener('click', async () => {
           if (!currentUser || currentUser.role !== 'student') return;
-          const asgId = document.getElementById('selStudentAssignment').value;
+          const asgId = selectedStudentAssignmentId;
           const asg = state.assignments.find(a => a.id === asgId);
           if (!asg) return;
 
@@ -2691,6 +2791,7 @@
             else state.submissions.unshift(mapped);
             studentDraftFiles = [];
             studentTab = allResolved ? 'graded' : 'submitted';
+            selectedStudentAssignmentId = asg.id;
             renderStudentView();
             refreshIcons();
             showToast(
