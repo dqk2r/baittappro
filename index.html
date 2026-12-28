@@ -455,6 +455,46 @@
               </div>
             </div>
 
+            <!-- Flexible Exam / Part / Question Format Builder -->
+            <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-3 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                  <i data-lucide="layout-list" class="w-3.5 h-3.5 text-brand-600"></i>
+                  <span>Tùy chỉnh cấu trúc Đề / Bài / Câu</span>
+                </div>
+                <span class="text-[11px] text-slate-500">Có thể tự sửa từng nhãn câu ở cột bên trái của bảng</span>
+              </div>
+              <div class="flex flex-wrap items-end gap-2">
+                <div class="min-w-[230px] flex-1">
+                  <label for="selStructureMode" class="block text-[10px] font-semibold text-slate-500 mb-0.5">Dạng đánh số</label>
+                  <select id="selStructureMode" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700">
+                    <option value="flat">Đơn giản (Câu 1 → N)</option>
+                    <option value="parts_seq">Nhiều bài · số câu liền mạch (1 → 25 / 5 bài)</option>
+                    <option value="parts_reset">Nhiều bài · đánh số lại mỗi bài (1 → 5 / bài)</option>
+                    <option value="exams_parts_seq">Nhiều đề · nhiều bài (liền mạch trong từng đề)</option>
+                    <option value="exams_parts_reset">Nhiều đề · nhiều bài (đánh số lại mỗi bài)</option>
+                  </select>
+                </div>
+                <div id="structExamsWrap" class="hidden w-20">
+                  <label for="inpStructExams" class="block text-[10px] font-semibold text-slate-500 mb-0.5">Số đề</label>
+                  <input id="inpStructExams" type="number" min="1" max="20" value="2" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-center" />
+                </div>
+                <div id="structPartsWrap" class="hidden w-20">
+                  <label for="inpStructParts" class="block text-[10px] font-semibold text-slate-500 mb-0.5">Số bài/đề</label>
+                  <input id="inpStructParts" type="number" min="1" max="30" value="5" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-center" />
+                </div>
+                <div id="structPerPartWrap" class="hidden w-24">
+                  <label for="inpStructPerPart" class="block text-[10px] font-semibold text-slate-500 mb-0.5">Số câu/bài</label>
+                  <input id="inpStructPerPart" type="number" min="1" max="50" value="5" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-center" />
+                </div>
+                <button id="btnApplyStructure" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition flex items-center gap-1 shrink-0">
+                  <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+                  <span>Áp dụng cấu trúc</span>
+                </button>
+              </div>
+              <div id="structPreviewHint" class="text-[11px] text-slate-500 hidden"></div>
+            </div>
+
             <!-- Smart Text-to-Answer Input Box -->
             <div class="rounded-xl border border-indigo-200 bg-indigo-50/40 p-3 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
@@ -486,11 +526,11 @@
               <table class="w-full text-sm">
                 <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
                   <tr>
-                    <th class="px-3 py-2.5 text-left w-16">Câu</th>
+                    <th class="px-3 py-2.5 text-left w-36">Đề / Bài / Câu</th>
                     <th class="px-3 py-2.5 text-left">Đáp án chuẩn (gõ A/B/C/D hoặc chữ/số)</th>
                     <th class="px-3 py-2.5 text-center w-24">Điểm tối đa</th>
                     <th class="px-3 py-2.5 text-center w-24">Kiểu chấm</th>
-                    <th class="px-2 py-2.5 w-10"></th>
+                    <th class="px-2 py-2.5 w-16 text-center">Thêm/Xóa</th>
                   </tr>
                 </thead>
                 <tbody id="answerKeyBody" class="divide-y divide-slate-100"></tbody>
@@ -1010,6 +1050,114 @@
         });
         return Array.from(set).sort((a, b) => b.localeCompare(a));
       }
+      function parseQuestionGroup(item, idx) {
+        const raw = String(item?.label || '').trim();
+        if (!raw) return { group: '', shortLabel: String(idx + 1), fullLabel: `Câu ${idx + 1}` };
+        const sepIdx = raw.lastIndexOf('·');
+        if (sepIdx > 0) {
+          const group = raw.slice(0, sepIdx).trim();
+          const tail = raw.slice(sepIdx + 1).trim();
+          const shortNum = tail.replace(/^câu\s*/i, '').trim() || tail;
+          return { group, shortLabel: shortNum, fullLabel: raw };
+        }
+        return { group: '', shortLabel: raw.replace(/^câu\s*/i, '').trim() || raw, fullLabel: raw };
+      }
+
+      function buildStructuredLabels(mode, exams, parts, perPart, totalFlat) {
+        const labels = [];
+        if (mode === 'flat') {
+          const n = Math.max(1, Math.min(200, Number(totalFlat) || 5));
+          for (let i = 1; i <= n; i++) labels.push('');
+          return labels;
+        }
+        const eCount = mode.startsWith('exams_') ? Math.max(1, Math.min(20, Number(exams) || 1)) : 1;
+        const pCount = Math.max(1, Math.min(30, Number(parts) || 1));
+        const qCount = Math.max(1, Math.min(50, Number(perPart) || 1));
+        for (let e = 1; e <= eCount; e++) {
+          let seqInExam = 1;
+          for (let pt = 1; pt <= pCount; pt++) {
+            for (let q = 1; q <= qCount; q++) {
+              const qNum = (mode === 'parts_seq' || mode === 'exams_parts_seq') ? seqInExam++ : q;
+              const prefix = eCount > 1 || mode.startsWith('exams_')
+                ? `Đề ${e} · Bài ${pt}`
+                : `Bài ${pt}`;
+              labels.push(`${prefix} · Câu ${qNum}`);
+            }
+          }
+        }
+        return labels;
+      }
+
+      function parseLabelParts(rawLabel) {
+        const raw = String(rawLabel || '').trim();
+        if (!raw) return null;
+        const m = raw.match(/^(.*?)(?:·\s*)?(?:câu\s*)?(\d+)$/i);
+        if (!m) return null;
+        const rawPrefix = m[1].trim().replace(/·\s*$/, '').trim();
+        const num = parseInt(m[2], 10);
+        const examMatch = rawPrefix.match(/^(đề\s*\d+)/i);
+        const examKey = examMatch ? examMatch[1].toLowerCase().replace(/\s+/g, ' ') : '';
+        return { raw, prefix: rawPrefix, examKey, num, hasCau: /câu\s*\d+$/i.test(raw) };
+      }
+
+      function formatLabelFromParts(prefix, num, hasCau = true) {
+        const qText = hasCau ? `Câu ${num}` : String(num);
+        return prefix ? `${prefix} · ${qText}` : qText;
+      }
+
+      function detectSeqMode(answers) {
+        const modeEl = document.getElementById('selStructureMode');
+        if (modeEl && modeEl.value === 'parts_seq' || modeEl?.value === 'exams_parts_seq') return 'seq';
+        if (modeEl && modeEl.value === 'parts_reset' || modeEl?.value === 'exams_parts_reset') return 'reset';
+        let prev = null;
+        for (const a of answers || []) {
+          const p = parseLabelParts(a?.label);
+          if (!p) { prev = null; continue; }
+          if (prev && p.prefix !== prev.prefix && p.examKey === prev.examKey) {
+            if (p.num === prev.num + 1) return 'seq';
+            if (p.num === 1) return 'reset';
+          }
+          prev = p;
+        }
+        return 'reset';
+      }
+
+      function renumberFromAnchor(answers, anchorIdx, forcedMode) {
+        if (!Array.isArray(answers) || anchorIdx < 0 || anchorIdx >= answers.length) return false;
+        const anchor = parseLabelParts(answers[anchorIdx]?.label);
+        if (!anchor) return false;
+        const seqMode = forcedMode || detectSeqMode(answers);
+        let curNum = anchor.num;
+        let changed = false;
+        for (let i = anchorIdx + 1; i < answers.length; i++) {
+          const p = parseLabelParts(answers[i]?.label);
+          if (!p) break;
+          const sameGroup = p.prefix === anchor.prefix;
+          const sameExamSeq = seqMode === 'seq' && p.examKey === anchor.examKey;
+          if (!sameGroup && !sameExamSeq) break;
+          curNum++;
+          const nextLbl = formatLabelFromParts(p.prefix, curNum, p.hasCau || anchor.hasCau);
+          if (answers[i].label !== nextLbl) {
+            answers[i].label = nextLbl;
+            changed = true;
+          }
+        }
+        return changed;
+      }
+
+      function renumberAfterDelete(answers, deletedIdx, deletedLabel, forcedMode) {
+        if (!Array.isArray(answers) || deletedIdx < 0 || deletedIdx >= answers.length) return;
+        const delP = parseLabelParts(deletedLabel);
+        const nextP = parseLabelParts(answers[deletedIdx]?.label);
+        if (!delP || !nextP) return;
+        const seqMode = forcedMode || detectSeqMode(answers);
+        const sameGroup = nextP.prefix === delP.prefix;
+        const sameExamSeq = seqMode === 'seq' && nextP.examKey === delP.examKey;
+        if (!sameGroup && !sameExamSeq) return;
+        answers[deletedIdx].label = formatLabelFromParts(nextP.prefix, delP.num, nextP.hasCau || delP.hasCau);
+        renumberFromAnchor(answers, deletedIdx, seqMode);
+      }
+
       function matchesAsgSearch(asg, query) {
         const q = String(query || '').trim().toLowerCase();
         if (!q) return true;
@@ -2273,7 +2421,9 @@
               : `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-semibold">AI / GV</span>`;
           return `
             <tr class="hover:bg-slate-50/70">
-              <td class="px-3 py-2 font-bold text-slate-700">${idx + 1}</td>
+              <td class="px-2.5 py-2">
+                <input type="text" data-label-idx="${idx}" value="${escapeHtml(item.label || '')}" placeholder="Câu ${idx + 1}" class="label-input w-full px-2 py-1 rounded-lg border border-slate-200 bg-slate-50/70 focus:bg-white text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" title="Tùy chỉnh nhãn (VD: Đề 1 · Bài 2 · Câu 3)" />
+              </td>
               <td class="px-3 py-2">
                 <input type="text" data-key-idx="${idx}" value="${escapeHtml(item.key)}" placeholder="VD: A hoặc x = 2..." class="key-input w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
               </td>
@@ -2281,12 +2431,34 @@
                 <input type="number" step="0.25" min="0" data-score-idx="${idx}" value="${item.maxScore}" class="score-input w-16 px-2 py-1 rounded-lg border border-slate-200 text-xs font-semibold text-center focus:outline-none focus:ring-2 focus:ring-brand-500/30" />
               </td>
               <td class="px-3 py-2 text-center" data-badge-idx="${idx}">${badge}</td>
-              <td class="px-2 py-2 text-center">
-                <button type="button" data-del-q="${idx}" class="p-1 text-slate-400 hover:text-rose-600" title="Xóa câu"><i data-lucide="x" class="w-4 h-4"></i></button>
+              <td class="px-2 py-2 text-center whitespace-nowrap">
+                <button type="button" data-insert-q="${idx}" class="p-1 text-slate-400 hover:text-brand-600" title="Chèn thêm 1 câu ngay bên dưới (tự đánh số lại)"><i data-lucide="plus" class="w-4 h-4"></i></button>
+                <button type="button" data-del-q="${idx}" class="p-1 text-slate-400 hover:text-rose-600" title="Xóa câu (tự đánh số lại)"><i data-lucide="x" class="w-4 h-4"></i></button>
               </td>
             </tr>
           `;
         }).join('');
+
+        tbody.querySelectorAll('.label-input').forEach(inp => {
+          inp.addEventListener('input', () => {
+            const idx = Number(inp.dataset.labelIdx);
+            editorDraft.answers[idx].label = inp.value;
+          });
+          inp.addEventListener('change', () => {
+            const idx = Number(inp.dataset.labelIdx);
+            const changed = renumberFromAnchor(editorDraft.answers, idx);
+            if (changed) {
+              renderEditorAnswerTable();
+              refreshIcons();
+            }
+          });
+          inp.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              inp.blur();
+            }
+          });
+        });
 
         tbody.querySelectorAll('.key-input').forEach(inp => {
           inp.addEventListener('input', () => {
@@ -2313,10 +2485,35 @@
 
         updateEditorTotalScoreBadge();
 
+        tbody.querySelectorAll('[data-insert-q]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.insertQ);
+            const prev = editorDraft.answers[idx];
+            const prevP = parseLabelParts(prev?.label);
+            const seqMode = detectSeqMode(editorDraft.answers);
+            const newLabel = prevP ? formatLabelFromParts(prevP.prefix, prevP.num + 1, prevP.hasCau) : '';
+            editorDraft.answers.splice(idx + 1, 0, {
+              index: idx + 2,
+              key: '',
+              maxScore: prev ? prev.maxScore : 1,
+              label: newLabel
+            });
+            if (newLabel) renumberFromAnchor(editorDraft.answers, idx + 1, seqMode);
+            editorDraft.answers.forEach((a, i) => { a.index = i + 1; });
+            document.getElementById('inpQuestionCount').value = editorDraft.answers.length;
+            renderEditorAnswerTable();
+            refreshIcons();
+          });
+        });
+
         tbody.querySelectorAll('[data-del-q]').forEach(btn => {
           btn.addEventListener('click', () => {
             if (editorDraft.answers.length <= 1) { showToast('Bài tập cần tối thiểu 1 câu.', 'warning'); return; }
-            editorDraft.answers.splice(Number(btn.dataset.delQ), 1);
+            const delIdx = Number(btn.dataset.delQ);
+            const delLabel = editorDraft.answers[delIdx]?.label || '';
+            const seqMode = detectSeqMode(editorDraft.answers);
+            editorDraft.answers.splice(delIdx, 1);
+            if (delLabel) renumberAfterDelete(editorDraft.answers, delIdx, delLabel, seqMode);
             editorDraft.answers.forEach((a, i) => { a.index = i + 1; });
             document.getElementById('inpQuestionCount').value = editorDraft.answers.length;
             renderEditorAnswerTable();
@@ -2857,7 +3054,13 @@
         let curTotal = 0;
 
         const tbody = document.getElementById('gradingRowsBody');
+        let lastGrGroup = null;
         tbody.innerHTML = asg.answers.map((item, i) => {
+          const qMeta = parseQuestionGroup(item, i);
+          const groupRow = (qMeta.group && qMeta.group !== lastGrGroup)
+            ? `<tr class="bg-brand-50/70"><td colspan="5" class="px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-brand-800">${escapeHtml(qMeta.group)}</td></tr>`
+            : '';
+          if (qMeta.group) lastGrGroup = qMeta.group;
           const stAns = sub.studentAnswers[i] ?? '';
           const g = sub.grades[i] || { status: 'pending', score: 0, note: '' };
           curTotal += Number(g.score) || 0;
@@ -2865,9 +3068,9 @@
             ? g.status
             : (Number(g.score) > 0 && Number(g.score) < Number(item.maxScore) ? 'partial' : 'pending');
 
-          return `
+          return `${groupRow}
             <tr class="hover:bg-slate-50/70 align-top">
-              <td class="px-2 py-2.5 font-bold text-slate-700">${i + 1}</td>
+              <td class="px-2 py-2.5 font-bold text-slate-700" title="${escapeHtml(qMeta.fullLabel)}">${escapeHtml(qMeta.shortLabel)}</td>
               <td class="px-2.5 py-2.5">
                 <div class="font-medium text-slate-900 break-words">${stAns ? escapeHtml(stAns) : '<span class="text-slate-400 italic">Trống</span>'}</div>
                 ${g.note ? `<div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(g.note)}</div>` : ''}
@@ -3197,7 +3400,13 @@
         }
 
         const ansWrap = document.getElementById('stAnswerInputs');
+        let lastStGroup = null;
         ansWrap.innerHTML = asg.answers.map((item, i) => {
+          const qMeta = parseQuestionGroup(item, i);
+          const groupHeader = (qMeta.group && qMeta.group !== lastStGroup)
+            ? `<div class="pt-2 first:pt-0 pb-0.5 text-[11px] font-bold uppercase tracking-wider text-brand-700 border-b border-brand-100">${escapeHtml(qMeta.group)}</div>`
+            : '';
+          if (qMeta.group) lastStGroup = qMeta.group;
           const val = (savedDraftArr && savedDraftArr[i] !== undefined && !existingSub)
             ? savedDraftArr[i]
             : (existingSub ? (existingSub.studentAnswers[i] ?? '') : '');
@@ -3213,10 +3422,10 @@
           const reviewInfo = isLockedGraded && (item.key || gNote)
             ? `<div class="pl-11 text-[11px] text-slate-500 flex flex-wrap gap-x-3 gap-y-0.5">${item.key ? `<span>Đáp án chuẩn: <strong class="text-slate-700">${escapeHtml(item.key)}</strong></span>` : ''}${gNote ? `<span class="italic text-slate-400">${escapeHtml(gNote)}</span>` : ''}${(isLockedGraded && existingSub.grades?.[i]?.needsReview) ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">Cần sửa buổi tới</span>` : ''}</div>`
             : '';
-          return `
+          return `${groupHeader}
             <div class="space-y-1">
               <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">${i + 1}</div>
+                <div class="min-w-[2.25rem] px-1.5 h-9 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0" title="${escapeHtml(qMeta.fullLabel)}">${escapeHtml(qMeta.shortLabel)}</div>
                 <input type="text" data-st-ans="${i}" value="${escapeHtml(val)}" ${isLockedGraded ? 'disabled' : ''} placeholder="Nhập A/B/C/D hoặc đáp án..." class="st-ans-input flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 ${isLockedGraded ? 'bg-slate-50 text-slate-500' : ''}" />
                 ${gradeBadge}
               </div>
@@ -3773,10 +3982,69 @@
         });
 
         document.getElementById('btnAddQuestion').addEventListener('click', () => {
-          editorDraft.answers.push({ index: editorDraft.answers.length + 1, key: '', maxScore: 1 });
+          const last = editorDraft.answers[editorDraft.answers.length - 1];
+          const lastP = parseLabelParts(last?.label);
+          const nextLbl = lastP ? formatLabelFromParts(lastP.prefix, lastP.num + 1, lastP.hasCau) : '';
+          editorDraft.answers.push({ index: editorDraft.answers.length + 1, key: '', maxScore: last ? last.maxScore : 1, label: nextLbl });
           document.getElementById('inpQuestionCount').value = editorDraft.answers.length;
           renderEditorAnswerTable();
           refreshIcons();
+        });
+
+        // Flexible Đề / Bài / Câu structure builder
+        const selStructMode = document.getElementById('selStructureMode');
+        const structExamsWrap = document.getElementById('structExamsWrap');
+        const structPartsWrap = document.getElementById('structPartsWrap');
+        const structPerPartWrap = document.getElementById('structPerPartWrap');
+        const structPreviewHint = document.getElementById('structPreviewHint');
+        const updateStructBuilderUI = () => {
+          if (!selStructMode) return;
+          const mode = selStructMode.value;
+          const isFlat = mode === 'flat';
+          const isMultiExam = mode.startsWith('exams_');
+          structExamsWrap?.classList.toggle('hidden', !isMultiExam);
+          structPartsWrap?.classList.toggle('hidden', isFlat);
+          structPerPartWrap?.classList.toggle('hidden', isFlat);
+          if (structPreviewHint) {
+            if (isFlat) {
+              structPreviewHint.classList.add('hidden');
+            } else {
+              const eVal = Number(document.getElementById('inpStructExams')?.value) || 2;
+              const pVal = Number(document.getElementById('inpStructParts')?.value) || 5;
+              const qVal = Number(document.getElementById('inpStructPerPart')?.value) || 5;
+              const labels = buildStructuredLabels(mode, eVal, pVal, qVal, 0);
+              const sample = labels.slice(0, 2).concat(labels.length > 3 ? ['…', labels[labels.length - 1]] : labels.slice(2)).join('  |  ');
+              structPreviewHint.innerHTML = `Sẽ tạo <strong>${labels.length} câu</strong>: <span class="font-mono text-slate-700">${escapeHtml(sample)}</span>`;
+              structPreviewHint.classList.remove('hidden');
+            }
+          }
+        };
+        selStructMode?.addEventListener('change', updateStructBuilderUI);
+        ['inpStructExams', 'inpStructParts', 'inpStructPerPart'].forEach(id => {
+          document.getElementById(id)?.addEventListener('input', updateStructBuilderUI);
+        });
+        document.getElementById('btnApplyStructure')?.addEventListener('click', () => {
+          if (!editorDraft || !selStructMode) return;
+          const mode = selStructMode.value;
+          const eVal = Number(document.getElementById('inpStructExams')?.value) || 2;
+          const pVal = Number(document.getElementById('inpStructParts')?.value) || 5;
+          const qVal = Number(document.getElementById('inpStructPerPart')?.value) || 5;
+          const flatN = Number(document.getElementById('inpQuestionCount')?.value) || editorDraft.answers.length || 5;
+          const labels = buildStructuredLabels(mode, eVal, pVal, qVal, flatN);
+          if (labels.length > 250) {
+            showToast('Tối đa 250 câu mỗi bài tập.', 'warning');
+            return;
+          }
+          editorDraft.answers = labels.map((lbl, i) => ({
+            index: i + 1,
+            key: editorDraft.answers[i]?.key || '',
+            maxScore: editorDraft.answers[i]?.maxScore ?? 1,
+            label: lbl
+          }));
+          document.getElementById('inpQuestionCount').value = editorDraft.answers.length;
+          renderEditorAnswerTable();
+          refreshIcons();
+          showToast(`Đã áp dụng cấu trúc ${editorDraft.answers.length} câu.`, 'success');
         });
 
         document.getElementById('btnSaveAssignment').addEventListener('click', async () => {
@@ -3978,7 +4246,8 @@
           editorDraft.answers = parsed.map((item, i) => ({
             index: i + 1,
             key: item.key,
-            maxScore: editorDraft.answers[i] ? editorDraft.answers[i].maxScore : 1
+            maxScore: editorDraft.answers[i] ? editorDraft.answers[i].maxScore : 1,
+            label: editorDraft.answers[i]?.label || ''
           }));
           document.getElementById('inpQuestionCount').value = editorDraft.answers.length;
           renderEditorAnswerTable();
