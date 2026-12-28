@@ -245,7 +245,7 @@
               </button>
               <button id="btnSaveAssignment" type="button" class="px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 shadow-sm">
                 <i data-lucide="save" class="w-4 h-4"></i>
-                <span>Lưu &amp; Phát hành</span>
+                <span id="btnSaveAssignmentLabel">Lưu &amp; Phát hành</span>
               </button>
             </div>
           </div>
@@ -257,7 +257,13 @@
             <span id="editorKindHint" class="text-[11px] text-slate-500 ml-auto hidden">Không cần bảng đáp án hay chấm điểm — học sinh bấm "Đã đọc".</span>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Simple Single-Box Announcement Input -->
+          <div id="editorAnnouncementSection" class="hidden space-y-2">
+            <label for="inpAnnouncementText" class="block text-sm font-bold text-slate-800">Nhập thông báo *</label>
+            <textarea id="inpAnnouncementText" rows="6" placeholder="Nhập nội dung thông báo gửi học sinh..." class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"></textarea>
+          </div>
+
+          <div id="editorHomeworkFields" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="sm:col-span-2">
               <label for="inpTitle" class="block text-xs font-semibold text-slate-700 mb-1">Tiêu đề bài tập *</label>
               <input id="inpTitle" type="text" placeholder="Ví dụ: Đề ôn tập giữa kỳ Toán 10 - Đề số 1" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
@@ -277,12 +283,12 @@
           </div>
 
           <!-- Target Audience -->
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+          <div id="editorTargetSection" class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                   <i data-lucide="target" class="w-4 h-4 text-brand-600"></i>
-                  <span>Học sinh nhận bài tập</span>
+                  <span id="editorTargetTitle">Học sinh nhận bài tập</span>
                 </div>
                 <p class="text-[11px] text-slate-500 mt-0.5">Chọn tick từng học sinh cụ thể hoặc giao cho tất cả học sinh.</p>
               </div>
@@ -310,7 +316,7 @@
           </div>
 
           <!-- Assignment File Upload (Prompt) -->
-          <div class="space-y-2.5">
+          <div id="editorHomeworkFilesSection" class="space-y-2.5">
             <label class="block text-xs font-semibold text-slate-700">File đề bài (hỗ trợ mọi định dạng: PDF, Word, Excel, ảnh, ZIP...)</label>
             <label for="inpAssignmentFiles" class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-brand-500 rounded-xl p-4 cursor-pointer bg-slate-50/70 hover:bg-brand-50/30 transition text-center">
               <i data-lucide="upload-cloud" class="w-6 h-6 text-slate-400 mb-1"></i>
@@ -367,6 +373,33 @@
                   <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                   <span>Thêm câu</span>
                 </button>
+              </div>
+            </div>
+
+            <!-- Smart Text-to-Answer Input Box -->
+            <div class="rounded-xl border border-indigo-200 bg-indigo-50/40 p-3 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label for="inpQuickAnswerText" class="text-xs font-bold text-indigo-900 flex items-center gap-1.5">
+                  <i data-lucide="wand-2" class="w-3.5 h-3.5 text-indigo-600"></i>
+                  <span>Nhập nhanh đáp án từ text (tự động nhận diện)</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-indigo-800 cursor-pointer select-none">
+                  <input id="chkAutoApplyQuickText" type="checkbox" checked class="rounded border-indigo-300 text-indigo-600 focus:ring-indigo-500" />
+                  <span>Tự điền khi dán</span>
+                </label>
+              </div>
+              <textarea id="inpQuickAnswerText" rows="2" placeholder="Dán hoặc gõ text, VD: 1.A 2.B 3.C 4.D  |  Câu 1: A, Câu 2: 2,5  |  1A 2B 3C  |  ABCD  |  hoặc mỗi dòng 1 đáp án..." class="w-full px-3 py-2 rounded-lg border border-indigo-200 bg-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"></textarea>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div id="quickAnswerPreview" class="text-[11px] text-slate-500 flex flex-wrap items-center gap-1 min-w-0">
+                  <span>Hỗ trợ: <code class="bg-white/80 px-1 rounded border border-indigo-100">1.A 2.B</code>, <code class="bg-white/80 px-1 rounded border border-indigo-100">Câu 1: Đúng</code>, <code class="bg-white/80 px-1 rounded border border-indigo-100">ABCD</code>, hoặc từng dòng.</span>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button id="btnClearQuickAnswerText" type="button" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-[11px] font-semibold transition hidden">Xóa</button>
+                  <button id="btnApplyQuickAnswerText" type="button" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold transition flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed" disabled>
+                    <i data-lucide="check" class="w-3 h-3"></i>
+                    <span>Áp dụng vào bảng</span>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -1101,7 +1134,7 @@
       function getTeacherSubmissionsForCount(subs) {
         if (!currentUser || currentUser.role !== 'teacher') return subs;
         const activeIds = getActiveStudentIds();
-        return subs.filter(s => !s.studentId || activeIds.has(s.studentId));
+        return subs.filter(s => Boolean(s.studentId && activeIds.has(s.studentId)));
       }
 
       function getAssignmentTargetLabel(asg) {
@@ -1278,7 +1311,10 @@
             if (asgIds.length) {
               const sRes = await sb.from('submissions').select('*').in('assignment_id', asgIds).order('submitted_at', { ascending: false });
               if (sRes.error) throw sRes.error;
-              state.submissions = (sRes.data || []).map(mapSubmission);
+              const activeStudentIds = new Set(state.users.map(u => u.id));
+              state.submissions = (sRes.data || [])
+                .map(mapSubmission)
+                .filter(s => Boolean(s.studentId && activeStudentIds.has(s.studentId)));
             } else {
               state.submissions = [];
             }
@@ -1535,12 +1571,19 @@
             if (subFiles.length) await deleteStorageFilesBestEffort('submission-files', subFiles);
             setSyncing(false);
             state.users = state.users.filter(u => u.id !== sid);
+            const removedSubIds = new Set(stSubs.map(s => s.id));
             state.submissions = state.submissions.filter(s => s.studentId !== sid);
+            if (manageStudentFilter === sid) manageStudentFilter = 'ALL';
+            if (gradeStudentFilter === sid) gradeStudentFilter = 'ALL';
+            if (selectedSubmissionId && removedSubIds.has(selectedSubmissionId)) {
+              selectedSubmissionId = null;
+            }
             updatePendingBadge();
             renderTeacherStudents();
             renderTeacherAssignmentList();
+            renderGradingView();
             refreshIcons();
-            showToast('Đã xóa tài khoản học sinh và cập nhật bài tập liên quan.', 'info');
+            showToast('Đã xóa tài khoản học sinh và toàn bộ dữ liệu liên quan.', 'info');
           });
         });
       }
@@ -1885,8 +1928,20 @@
           btn.className = `editor-kind-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition ${active ? (isAnnDraft ? 'bg-indigo-600 text-white' : 'bg-brand-600 text-white') : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'}`;
         });
         document.getElementById('editorKindHint')?.classList.toggle('hidden', !isAnnDraft);
+        document.getElementById('editorAnnouncementSection')?.classList.toggle('hidden', !isAnnDraft);
+        document.getElementById('editorHomeworkFields')?.classList.toggle('hidden', isAnnDraft);
+        document.getElementById('editorTargetSection')?.classList.remove('hidden');
+        const targetTitleEl = document.getElementById('editorTargetTitle');
+        if (targetTitleEl) targetTitleEl.textContent = isAnnDraft ? 'Học sinh nhận thông báo' : 'Học sinh nhận bài tập';
+        document.getElementById('editorHomeworkFilesSection')?.classList.toggle('hidden', isAnnDraft);
         document.getElementById('editorAnswerKeyFileSection')?.classList.toggle('hidden', isAnnDraft);
         document.getElementById('editorAnswerKeyTableSection')?.classList.toggle('hidden', isAnnDraft);
+        const saveLbl = document.getElementById('btnSaveAssignmentLabel');
+        if (saveLbl) saveLbl.textContent = isAnnDraft ? 'Đăng thông báo' : 'Lưu & Phát hành';
+        const annInp = document.getElementById('inpAnnouncementText');
+        if (annInp && isAnnDraft) {
+          annInp.value = editorDraft.instructions || editorDraft.title || '';
+        }
         document.getElementById('inpQuestionCount').value = editorDraft.answers.length || 1;
         renderTargetSelector();
         renderEditorFiles();
@@ -1917,7 +1972,7 @@
               <label class="flex items-center gap-2 px-3 py-2 rounded-lg border text-xs cursor-pointer transition ${checked ? 'bg-brand-50 border-brand-500 text-brand-800' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}">
                 <input type="checkbox" data-ts="${escapeHtml(st.id)}" ${checked ? 'checked' : ''} class="accent-brand-600" />
                 <span class="font-semibold truncate">${escapeHtml(st.fullName)}</span>
-                ${st.className ? `<span class="ml-auto px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold shrink-0">${escapeHtml(st.className)}</span>` : ''}
+                <span class="ml-auto px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold shrink-0">${escapeHtml(st.className || 'Chưa ghi lớp')}</span>
               </label>
             `;
           }).join('');
@@ -2161,8 +2216,6 @@
           asgPanel.classList.remove('hidden');
           asgPanel.innerHTML = filtered.map(({ asg, subs, pendingCount, bucket }) => {
             const targetCount = (state.users || []).filter(u => isAssignmentForStudent(asg, u)).length;
-            const pct = targetCount > 0 ? Math.min(100, Math.round((subs.length / targetCount) * 100)) : (subs.length > 0 ? 100 : 0);
-            const barColor = bucket === 'graded' ? 'bg-emerald-500' : (bucket === 'pending' ? 'bg-amber-400' : 'bg-slate-200');
             let statusBadge = `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[11px] font-semibold">Chưa có bài nộp</span>`;
             let ctaHtml = `<span class="text-xs font-semibold text-slate-400">Chưa có bài</span>`;
             if (bucket === 'pending') {
@@ -2185,9 +2238,6 @@
                     <span>Đã nộp: <strong class="text-slate-800">${ratioLabel}</strong></span>
                     ${asg.dueDate ? `<span class="text-slate-400">Hạn: ${escapeHtml(formatDateVN(asg.dueDate))}</span>` : ''}
                   </div>
-                  <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
-                    <div class="h-full rounded-full ${barColor}" style="width: ${pct}%;"></div>
-                  </div>
                 </div>
                 <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 w-full flex-wrap">
                   ${statusBadge}
@@ -2201,24 +2251,7 @@
             btn.addEventListener('click', () => {
               const aid = btn.dataset.openGradeAsg;
               selectedGradeAssignmentId = aid;
-              let matchSubs = getTeacherSubmissionsForCount(state.submissions.filter(s => s.assignmentId === aid));
-              if (gSelectedStudentObj) matchSubs = matchSubs.filter(s => s.studentId === gSelectedStudentObj.id);
-              else if (gradeClassFilter !== 'ALL') {
-                matchSubs = matchSubs.filter(s => {
-                  const st = state.users.find(u => u.id === s.studentId);
-                  return st && normalizeClassName(st.className) === normalizeClassName(gradeClassFilter);
-                });
-              }
-              if (gradeFilter === 'pending') matchSubs = matchSubs.filter(s => s.status !== 'graded');
-              else if (gradeFilter === 'graded') matchSubs = matchSubs.filter(s => s.status === 'graded');
-
-              if (matchSubs.length === 1) {
-                selectedSubmissionId = matchSubs[0].id;
-                selectedPreviewFileIdx = 0;
-                resetPreviewTransform();
-              } else {
-                selectedSubmissionId = null;
-              }
+              selectedSubmissionId = null;
               renderGradingView();
               refreshIcons();
             });
@@ -3484,28 +3517,56 @@
         });
 
         document.getElementById('btnSaveAssignment').addEventListener('click', async () => {
-          if (!editorDraft.title.trim()) {
-            showToast('Vui lòng nhập tiêu đề bài tập.', 'warning');
-            document.getElementById('inpTitle').focus();
-            return;
-          }
-          if (targetMode === 'students' && !(editorDraft.targetStudentIds && editorDraft.targetStudentIds.length)) {
-            showToast('Vui lòng tick ít nhất 1 học sinh (hoặc chuyển sang chế độ Tất cả HS).', 'warning');
-            return;
-          }
-          const prevAsg = !isCreatingNew ? state.assignments.find(a => a.id === editorDraft.id) : null;
-          if (prevAsg && prevAsg.answers.length !== editorDraft.answers.length) {
-            const existingSubCount = state.submissions.filter(s => s.assignmentId === prevAsg.id).length;
-            if (existingSubCount > 0) {
-              const ok = confirm(`Bài tập này đã có ${existingSubCount} bài nộp. Thay đổi số câu (${prevAsg.answers.length} → ${editorDraft.answers.length}) có thể làm lệch vị trí đáp án khi chấm. Bạn vẫn muốn lưu?`);
-              if (!ok) return;
+          const isAnnDraft = isAnnouncementAsg(editorDraft);
+          if (isAnnDraft) {
+            const annText = (document.getElementById('inpAnnouncementText')?.value || editorDraft.instructions || '').trim();
+            if (!annText) {
+              showToast('Vui lòng nhập nội dung thông báo.', 'warning');
+              document.getElementById('inpAnnouncementText')?.focus();
+              return;
+            }
+            if (targetMode === 'students' && !(editorDraft.targetStudentIds && editorDraft.targetStudentIds.length)) {
+              showToast('Vui lòng tick ít nhất 1 học sinh (hoặc chuyển sang chế độ Tất cả HS).', 'warning');
+              return;
+            }
+            const firstLine = annText.split(/\r?\n/).map(s => s.trim()).find(Boolean) || 'Thông báo';
+            editorDraft.instructions = annText;
+            editorDraft.title = firstLine.length > 80 ? firstLine.slice(0, 77) + '...' : firstLine;
+          } else {
+            if (!editorDraft.title.trim()) {
+              showToast('Vui lòng nhập tiêu đề bài tập.', 'warning');
+              document.getElementById('inpTitle').focus();
+              return;
+            }
+            if (targetMode === 'students' && !(editorDraft.targetStudentIds && editorDraft.targetStudentIds.length)) {
+              showToast('Vui lòng tick ít nhất 1 học sinh (hoặc chuyển sang chế độ Tất cả HS).', 'warning');
+              return;
+            }
+            const prevAsg = !isCreatingNew ? state.assignments.find(a => a.id === editorDraft.id) : null;
+            if (prevAsg && prevAsg.answers.length !== editorDraft.answers.length) {
+              const existingSubCount = state.submissions.filter(s => s.assignmentId === prevAsg.id).length;
+              if (existingSubCount > 0) {
+                const ok = confirm(`Bài tập này đã có ${existingSubCount} bài nộp. Thay đổi số câu (${prevAsg.answers.length} → ${editorDraft.answers.length}) có thể làm lệch vị trí đáp án khi chấm. Bạn vẫn muốn lưu?`);
+                if (!ok) return;
+              }
             }
           }
           const btn = document.getElementById('btnSaveAssignment');
           btn.disabled = true;
           setSyncing(true);
           try {
-            const row = {
+            const row = isAnnDraft ? {
+              id: editorDraft.id,
+              teacher_id: currentUser.id,
+              title: editorDraft.title.trim(),
+              subject: '',
+              due_date: '',
+              instructions: editorDraft.instructions || '',
+              files: [],
+              answers: [],
+              target_classes: [],
+              target_student_ids: targetMode === 'students' ? (editorDraft.targetStudentIds || []) : []
+            } : {
               id: editorDraft.id,
               teacher_id: currentUser.id,
               title: editorDraft.title.trim(),
@@ -3562,24 +3623,176 @@
           showToast('Đã xóa bài tập.', 'info');
         });
 
+        // Smart text-to-answer parser (supports 1.A 2.B, 1A 2B, Câu 1: ..., ABCD, tab/Excel, multi-line)
+        function stripAnswerPrefix(line) {
+          return String(line || '')
+            .replace(/^(?:câu\s*\d+\s*(?:[\:\)\-\t]|\.(?!\d))\s*|\d+\s*(?:[\:\)\t]|\.(?=\s))\s*|\d+-\s*)/i, '')
+            .trim();
+        }
+        function parseAnswerKeyText(raw) {
+          const text = String(raw || '').trim();
+          if (!text) return [];
+
+          // 1) Explicit numbered items anywhere in text: "Câu 1: A", "1.A", "2) 2,5", "3-Đúng", "1A 2B"
+          const flat = text.replace(/\r?\n+/g, '  ');
+          const numberedRe = /(?:^|[\s,;\|])(?:câu\s*)?(\d{1,3})(?:(?:[\:\)\-\t]|\.(?!\d))\s*|\s+[\:\)\t]\s*|(?=[A-Za-zÀ-ỹ]))/gi;
+          const markers = [];
+          let m;
+          while ((m = numberedRe.exec(flat)) !== null) {
+            const fullMatch = m[0];
+            const num = parseInt(m[1], 10);
+            const startContent = m.index + fullMatch.length;
+            const prevIdx = markers.length ? markers[markers.length - 1].num : 0;
+            // Avoid matching trailing numbers inside answers unless sequential or clearly delimited
+            const isDelimited = /[\:\)\-\t]|\.(?!\d)|câu\s*\d/i.test(fullMatch);
+            if (!isDelimited && num !== prevIdx + 1 && markers.length > 0) continue;
+            if (!isDelimited && !/^[A-DĐS]$/i.test(flat.slice(startContent, startContent + 1))) continue;
+            // Avoid treating "1A" inside a word like "2-x" or "10m"
+            if (!isDelimited && /[a-zA-ZÀ-ỹ0-9]/.test(flat.slice(startContent + 1, startContent + 2) || '')) continue;
+            markers.push({ num, start: m.index, contentStart: startContent });
+          }
+
+          if (markers.length >= 2 || (markers.length === 1 && /(?:câu\s*)?\d+\s*(?:[\:\)\t]|\.(?!\d)|-(?!\s))/i.test(text))) {
+            const out = [];
+            for (let i = 0; i < markers.length; i++) {
+              const cur = markers[i];
+              const end = i + 1 < markers.length ? markers[i + 1].start : flat.length;
+              let val = flat.slice(cur.contentStart, end).trim();
+              val = val.replace(/^[,;\|\s]+|[,;\|\s]+$/g, '').trim();
+              if (val) {
+                if (/^[a-d]$/i.test(val)) val = val.toUpperCase();
+                out.push({ num: cur.num, key: val });
+              }
+            }
+            if (out.length) return out;
+          }
+
+          // 2) Single-line compact MCQ letters: "ABCD" or "A B C D" or "A, B, C, D"
+          const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+          if (lines.length === 1) {
+            const one = lines[0];
+            // Only letters A-D/a-d with no separators (length >= 2)
+            if (/^[A-Da-d]{2,}$/.test(one)) {
+              return one.toUpperCase().split('').map((ch, idx) => ({ num: idx + 1, key: ch }));
+            }
+            // Separated short tokens by comma, semicolon, pipe, or multiple spaces
+            const parts = one.split(/[\s,;\|]+/).map(p => p.trim()).filter(Boolean);
+            if (parts.length >= 2 && parts.every(pt => /^(?:[A-Da-d]|đúng|sai|đ|s)$/i.test(pt))) {
+              return parts.map((pt, idx) => ({
+                num: idx + 1,
+                key: /^[a-d]$/i.test(pt) ? pt.toUpperCase() : pt
+              }));
+            }
+            // Comma/semicolon/pipe separated general answers on 1 line
+            const delimParts = one.split(/[;\|]+/).map(p => stripAnswerPrefix(p)).filter(Boolean);
+            if (delimParts.length >= 2) {
+              return delimParts.map((pt, idx) => ({
+                num: idx + 1,
+                key: /^[a-d]$/i.test(pt) ? pt.toUpperCase() : pt
+              }));
+            }
+          }
+
+          // 3) Multi-line fallback: 1 line = 1 answer (preserves decimals 1.5, expressions 2 - x, units 10 mét)
+          return lines.map((line, i) => {
+            const tabParts = line.split(/\t+/);
+            let cleaned = '';
+            if (tabParts.length >= 2 && /^(?:câu\s*)?\d+[\.\:\)]?$/i.test(tabParts[0].trim())) {
+              cleaned = tabParts.slice(1).join(' ').trim();
+            } else {
+              cleaned = stripAnswerPrefix(line);
+            }
+            if (/^[a-d]$/i.test(cleaned)) cleaned = cleaned.toUpperCase();
+            return { num: i + 1, key: cleaned };
+          }).filter(x => x.key);
+        }
+
+        function applyParsedAnswersToEditor(parsed, silentLabel) {
+          if (!parsed || !parsed.length) {
+            showToast('Không nhận diện được đáp án nào từ text.', 'warning');
+            return;
+          }
+          editorDraft.answers = parsed.map((item, i) => ({
+            index: i + 1,
+            key: item.key,
+            maxScore: editorDraft.answers[i] ? editorDraft.answers[i].maxScore : 1
+          }));
+          document.getElementById('inpQuestionCount').value = editorDraft.answers.length;
+          renderEditorAnswerTable();
+          refreshIcons();
+          showToast(silentLabel || `Đã nhận diện & điền ${editorDraft.answers.length} đáp án vào bảng.`, 'success');
+        }
+
+        const inpQuickAnswerText = document.getElementById('inpQuickAnswerText');
+        const quickAnswerPreview = document.getElementById('quickAnswerPreview');
+        const btnApplyQuickAnswerText = document.getElementById('btnApplyQuickAnswerText');
+        const btnClearQuickAnswerText = document.getElementById('btnClearQuickAnswerText');
+        const chkAutoApplyQuickText = document.getElementById('chkAutoApplyQuickText');
+
+        function renderQuickAnswerPreview() {
+          if (!inpQuickAnswerText || !quickAnswerPreview) return;
+          const raw = inpQuickAnswerText.value || '';
+          const parsed = parseAnswerKeyText(raw);
+          if (btnClearQuickAnswerText) btnClearQuickAnswerText.classList.toggle('hidden', !raw.trim());
+          if (btnApplyQuickAnswerText) btnApplyQuickAnswerText.disabled = !parsed.length;
+          if (!raw.trim()) {
+            quickAnswerPreview.innerHTML = '<span>Hỗ trợ: <code class="bg-white/80 px-1 rounded border border-indigo-100">1.A 2.B</code>, <code class="bg-white/80 px-1 rounded border border-indigo-100">Câu 1: Đúng</code>, <code class="bg-white/80 px-1 rounded border border-indigo-100">ABCD</code>, hoặc từng dòng.</span>';
+            return parsed;
+          }
+          if (!parsed.length) {
+            quickAnswerPreview.innerHTML = '<span class="text-amber-700 font-medium">Chưa nhận diện được đáp án hợp lệ.</span>';
+            return parsed;
+          }
+          const maxShow = 12;
+          const chips = parsed.slice(0, maxShow).map((it, idx) =>
+            `<span class="px-1.5 py-0.5 rounded bg-white border border-indigo-200 text-indigo-800 font-semibold">${idx + 1}: ${escapeHtml(it.key)}</span>`
+          ).join('');
+          const extra = parsed.length > maxShow ? `<span class="text-indigo-700 font-semibold">+${parsed.length - maxShow} câu nữa</span>` : '';
+          quickAnswerPreview.innerHTML = `<span class="font-semibold text-indigo-900 mr-0.5">Nhận diện ${parsed.length} đáp án:</span>${chips}${extra}`;
+          return parsed;
+        }
+
+        if (inpQuickAnswerText) {
+          inpQuickAnswerText.addEventListener('input', () => renderQuickAnswerPreview());
+          inpQuickAnswerText.addEventListener('paste', () => {
+            setTimeout(() => {
+              const parsed = renderQuickAnswerPreview();
+              if (chkAutoApplyQuickText && chkAutoApplyQuickText.checked && parsed && parsed.length) {
+                applyParsedAnswersToEditor(parsed, `Đã tự động nhận diện & điền ${parsed.length} đáp án.`);
+              }
+            }, 0);
+          });
+          inpQuickAnswerText.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+              e.preventDefault();
+              const parsed = parseAnswerKeyText(inpQuickAnswerText.value || '');
+              applyParsedAnswersToEditor(parsed);
+            }
+          });
+        }
+        if (btnApplyQuickAnswerText) {
+          btnApplyQuickAnswerText.addEventListener('click', () => {
+            const parsed = parseAnswerKeyText(inpQuickAnswerText ? inpQuickAnswerText.value : '');
+            applyParsedAnswersToEditor(parsed);
+          });
+        }
+        if (btnClearQuickAnswerText) {
+          btnClearQuickAnswerText.addEventListener('click', () => {
+            if (inpQuickAnswerText) inpQuickAnswerText.value = '';
+            renderQuickAnswerPreview();
+          });
+        }
+
         // Bulk paste modal
         document.getElementById('btnOpenBulkPaste').addEventListener('click', openBulkPaste);
         document.getElementById('btnCloseBulkPaste').addEventListener('click', closeBulkPaste);
         document.getElementById('btnCancelBulkPaste').addEventListener('click', closeBulkPaste);
         document.getElementById('btnApplyBulkPaste').addEventListener('click', () => {
           const raw = document.getElementById('inpBulkPaste').value || '';
-          const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-          if (!lines.length) { showToast('Chưa có nội dung để dán.', 'warning'); return; }
-          editorDraft.answers = lines.map((line, i) => ({
-            index: i + 1,
-            key: line.replace(/^(?:câu\s+\d+\s*[\.\:\)\-]\s*|\d+\s*[\.\:\)]\s+)/i, '').trim(),
-            maxScore: editorDraft.answers[i] ? editorDraft.answers[i].maxScore : 1
-          }));
-          document.getElementById('inpQuestionCount').value = editorDraft.answers.length;
-          renderEditorAnswerTable();
-          refreshIcons();
+          const parsed = parseAnswerKeyText(raw);
+          if (!parsed.length) { showToast('Chưa có nội dung để dán.', 'warning'); return; }
+          applyParsedAnswersToEditor(parsed, `Đã dán nhanh ${parsed.length} đáp án.`);
           closeBulkPaste();
-          showToast(`Đã dán nhanh ${editorDraft.answers.length} đáp án.`, 'success');
         });
 
         // AI Settings modal
@@ -4003,6 +4216,14 @@
         });
       });
 
+      document.getElementById('inpAnnouncementText')?.addEventListener('input', (e) => {
+        if (!editorDraft) return;
+        const val = e.target.value || '';
+        editorDraft.instructions = val;
+        const firstLine = val.split(/\r?\n/).map(s => s.trim()).find(Boolean) || '';
+        editorDraft.title = firstLine.length > 80 ? firstLine.slice(0, 77) + '...' : firstLine;
+      });
+
       document.querySelectorAll('.editor-kind-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           if (!editorDraft) return;
@@ -4016,6 +4237,9 @@
           }
           renderAssignmentEditor();
           refreshIcons();
+          if (btn.dataset.editorKind === 'announcement') {
+            document.getElementById('inpAnnouncementText')?.focus();
+          }
         });
       });
 
