@@ -526,7 +526,7 @@
               <table class="w-full text-sm">
                 <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
                   <tr>
-                    <th class="px-3 py-2.5 text-left min-w-[205px] w-56 whitespace-nowrap">Đề / Bài / Câu</th>
+                    <th class="px-3 py-2.5 text-left whitespace-nowrap" style="min-width: 240px; width: 240px;">Đề / Bài / Câu</th>
                     <th class="px-3 py-2.5 text-left">Đáp án chuẩn (gõ A/B/C/D hoặc chữ/số)</th>
                     <th class="px-3 py-2.5 text-center w-24">Điểm tối đa</th>
                     <th class="px-3 py-2.5 text-center w-24">Kiểu chấm</th>
@@ -2421,8 +2421,8 @@
               : `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-semibold">AI / GV</span>`;
           return `
             <tr class="hover:bg-slate-50/70">
-              <td class="px-2.5 py-2">
-                <input type="text" data-label-idx="${idx}" value="${escapeHtml(item.label || '')}" placeholder="Câu ${idx + 1}" class="label-input w-full min-w-[185px] px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50/70 focus:bg-white text-xs font-semibold text-slate-700 tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" title="Tùy chỉnh nhãn (VD: Đề 1 · Bài 2 · Câu 3)" />
+              <td class="px-2.5 py-2" style="min-width: 240px; width: 240px;">
+                <input type="text" data-label-idx="${idx}" value="${escapeHtml(item.label || '')}" placeholder="Câu ${idx + 1}" style="min-width: 220px; width: ${Math.max(22, String(item.label || '').length + 4)}ch;" class="label-input px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50/70 focus:bg-white text-xs font-semibold text-slate-700 tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" title="Tùy chỉnh nhãn (VD: Đề 1 · Bài 2 · Câu 3)" />
               </td>
               <td class="px-3 py-2">
                 <input type="text" data-key-idx="${idx}" value="${escapeHtml(item.key)}" placeholder="VD: A hoặc x = 2..." class="key-input w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
