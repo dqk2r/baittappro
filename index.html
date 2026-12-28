@@ -199,6 +199,11 @@
             <span>Chấm bài</span>
             <span id="pendingBadge" class="ml-0.5 px-1.5 py-0.5 text-[11px] rounded-full bg-amber-100 text-amber-800 font-bold">0</span>
           </button>
+          <button id="tTabAnnouncements" type="button" class="px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2">
+            <i data-lucide="megaphone" class="w-4 h-4"></i>
+            <span>Thông báo</span>
+            <span id="annCountBadge" class="ml-0.5 px-1.5 py-0.5 text-[11px] rounded-full bg-indigo-100 text-indigo-800 font-bold">0</span>
+          </button>
           <button id="tTabStudents" type="button" class="px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2">
             <i data-lucide="users" class="w-4 h-4"></i>
             <span>Quản lý học sinh</span>
@@ -276,13 +281,8 @@
           <div class="flex flex-wrap items-center gap-2">
             <div class="relative flex-1 min-w-[180px]">
               <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-              <input id="inpManageSearch" type="text" placeholder="Tìm theo tên bài, môn, nội dung thông báo..." class="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+              <input id="inpManageSearch" type="text" placeholder="Tìm theo tên bài tập, môn học..." class="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
             </div>
-            <select id="selManageKind" aria-label="Lọc loại nội dung" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30">
-              <option value="all">Mọi loại</option>
-              <option value="homework">Chỉ bài tập</option>
-              <option value="announcement">Chỉ thông báo</option>
-            </select>
             <select id="selManageSubject" aria-label="Lọc môn học" class="hidden px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30">
               <option value="ALL">Mọi môn</option>
             </select>
@@ -304,6 +304,70 @@
         </div>
 
         <div id="teacherAssignmentList" class="space-y-5"></div>
+      </div>
+
+      <!-- Teacher Panel 1C: Dedicated Announcements Management -->
+      <div id="teacherPanelAnnouncements" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Thông báo đã gửi</h2>
+              <p class="text-xs text-slate-500">Quản lý riêng các thông báo chỉ đọc (không tính vào danh sách bài tập hay chấm điểm).</p>
+            </div>
+            <button id="btnNewAnnouncement" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 shadow-sm shrink-0">
+              <i data-lucide="megaphone" class="w-4 h-4"></i>
+              <span>Tạo thông báo mới</span>
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+            <div class="relative flex-1 min-w-[200px]">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input id="inpAnnSearch" type="text" placeholder="Tìm theo tiêu đề hoặc nội dung thông báo..." class="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500" />
+            </div>
+            <span id="annTotalCount" class="text-[11px] font-semibold text-slate-500 px-1 shrink-0">Tổng cộng: 0 thông báo</span>
+          </div>
+        </div>
+        <div id="teacherAnnouncementList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </div>
+
+      <!-- Announcement Detail Modal -->
+      <div id="annDetailModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
+          <div class="flex items-start justify-between gap-3 px-5 py-4 border-b border-slate-100 bg-indigo-50/40">
+            <div class="space-y-1.5 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 border border-indigo-200 text-[10px] font-bold uppercase tracking-wide">Thông báo</span>
+                <span id="annDetailDate" class="text-xs text-slate-500"></span>
+              </div>
+              <h3 id="annDetailTitle" class="text-base sm:text-lg font-bold text-slate-900 leading-snug break-words"></h3>
+            </div>
+            <button id="btnCloseAnnDetail" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-white transition shrink-0" title="Đóng">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+          <div class="p-5 overflow-y-auto custom-scroll space-y-4">
+            <div id="annDetailBody" class="text-sm text-slate-700 whitespace-pre-line leading-relaxed bg-slate-50/70 rounded-xl border border-slate-100 p-4"></div>
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span id="annDetailTargetBadge" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold"></span>
+                <span id="annDetailReadBadge" class="px-2.5 py-1 rounded-full font-bold"></span>
+              </div>
+              <div id="annDetailReadList" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1"></div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 px-5 py-3.5 border-t border-slate-100 bg-slate-50/60">
+            <button id="btnAnnDetailEdit" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold transition flex items-center gap-1.5">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Sửa
+            </button>
+            <button id="btnAnnDetailDup" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold transition flex items-center gap-1.5">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Nhân bản
+            </button>
+            <button id="btnAnnDetailDel" type="button" class="px-3 py-1.5 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 text-xs font-semibold transition flex items-center gap-1.5">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Xóa
+            </button>
+            <button id="btnAnnDetailCloseFooter" type="button" class="ml-auto px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition">Đóng</button>
+          </div>
+        </div>
       </div>
 
       <!-- Teacher Panel 1B: Create / Edit Assignment -->
@@ -329,17 +393,18 @@
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2">
-            <span class="text-xs font-semibold text-slate-600 px-1">Loại nội dung:</span>
-            <button type="button" data-editor-kind="homework" class="editor-kind-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Bài tập (có nộp &amp; chấm)</button>
-            <button type="button" data-editor-kind="announcement" class="editor-kind-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Thông báo chung (chỉ đọc)</button>
-            <span id="editorKindHint" class="text-[11px] text-slate-500 ml-auto hidden">Không cần bảng đáp án hay chấm điểm — học sinh bấm "Đã đọc".</span>
-          </div>
 
-          <!-- Simple Single-Box Announcement Input -->
-          <div id="editorAnnouncementSection" class="hidden space-y-2">
-            <label for="inpAnnouncementText" class="block text-sm font-bold text-slate-800">Nhập thông báo *</label>
-            <textarea id="inpAnnouncementText" rows="6" placeholder="Nhập nội dung thông báo gửi học sinh..." class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"></textarea>
+
+          <!-- Announcement Editor (Title + Content) -->
+          <div id="editorAnnouncementSection" class="hidden space-y-3">
+            <div>
+              <label for="inpAnnouncementTitle" class="block text-sm font-bold text-slate-800 mb-1">Tiêu đề thông báo *</label>
+              <input id="inpAnnouncementTitle" type="text" placeholder="Ví dụ: Lịch học & cách xem bài tập mới" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500" />
+            </div>
+            <div>
+              <label for="inpAnnouncementText" class="block text-sm font-bold text-slate-800 mb-1">Nội dung thông báo *</label>
+              <textarea id="inpAnnouncementText" rows="5" placeholder="Nhập nội dung chi tiết thông báo gửi học sinh..." class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"></textarea>
+            </div>
           </div>
 
           <div id="editorHomeworkFields" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -855,8 +920,8 @@
               </div>
               <span id="stDueDate" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-medium shrink-0"></span>
             </div>
-            <p id="stInstructions" class="text-sm text-slate-600 leading-relaxed"></p>
-            <div class="pt-2 border-t border-slate-100 space-y-2">
+            <p id="stInstructions" class="text-sm text-slate-600 leading-relaxed whitespace-pre-line"></p>
+            <div id="stPromptFilesSection" class="pt-2 border-t border-slate-100 space-y-2">
               <div class="text-xs font-semibold text-slate-700">File đề bài đính kèm</div>
               <div id="stFilesList" class="space-y-1.5"></div>
             </div>
@@ -1022,6 +1087,7 @@
       let manageSubjectFilter = 'ALL';
       let manageMonthFilter = 'ALL';
       let manageStatusFilter = 'all';
+      let annSearchQuery = '';
       let gradeClassFilter = 'ALL';
       let gradeStudentFilter = 'ALL';
       let gradeSearchQuery = '';
@@ -1816,27 +1882,36 @@
             ? 'ml-0.5 px-1.5 py-0.5 text-[11px] rounded-full bg-amber-100 text-amber-800 font-bold'
             : 'ml-0.5 px-1.5 py-0.5 text-[11px] rounded-full bg-emerald-100 text-emerald-700 font-bold';
         }
+        const annBadgeEl = document.getElementById('annCountBadge');
+        if (annBadgeEl) {
+          annBadgeEl.textContent = (state.assignments || []).filter(a => isAnnouncementAsg(a)).length;
+        }
       }
 
       function renderTeacherView() {
         const tabM = document.getElementById('tTabManage');
         const tabG = document.getElementById('tTabGrading');
+        const tabA = document.getElementById('tTabAnnouncements');
         const tabS = document.getElementById('tTabStudents');
         const panC = document.getElementById('teacherPanelCreate');
         const panM = document.getElementById('teacherPanelManage');
         const panG = document.getElementById('teacherPanelGrading');
+        const panA = document.getElementById('teacherPanelAnnouncements');
         const panS = document.getElementById('teacherPanelStudents');
 
         const activeCls = 'px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2 bg-brand-50 text-brand-700';
+        const activeIndigoCls = 'px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2 bg-indigo-50 text-indigo-700';
         const idleCls = 'px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2 text-slate-600 hover:bg-slate-100';
 
         tabM.className = teacherTab === 'manage' ? activeCls : idleCls;
         tabG.className = teacherTab === 'grading' ? activeCls : idleCls;
+        if (tabA) tabA.className = teacherTab === 'announcements' ? activeIndigoCls : idleCls;
         tabS.className = teacherTab === 'students' ? activeCls : idleCls;
 
         panC.classList.toggle('hidden', teacherTab !== 'create');
         panM.classList.toggle('hidden', teacherTab !== 'manage');
         panG.classList.toggle('hidden', teacherTab !== 'grading');
+        if (panA) panA.classList.toggle('hidden', teacherTab !== 'announcements');
         panS.classList.toggle('hidden', teacherTab !== 'students');
 
         if (teacherTab === 'create') {
@@ -1845,6 +1920,8 @@
           renderTeacherAssignmentList();
         } else if (teacherTab === 'grading') {
           renderGradingView();
+        } else if (teacherTab === 'announcements') {
+          renderTeacherAnnouncements();
         } else {
           renderTeacherStudents();
         }
@@ -1946,6 +2023,207 @@
             showToast('Đã xóa tài khoản học sinh và toàn bộ dữ liệu liên quan.', 'info');
           });
         });
+      }
+
+      function renderTeacherAnnouncements() {
+        const listEl = document.getElementById('teacherAnnouncementList');
+        const countEl = document.getElementById('annTotalCount');
+        if (!listEl) return;
+        const allAnns = state.assignments.filter(a => isAnnouncementAsg(a));
+        const q = String(annSearchQuery || '').trim().toLowerCase();
+        const filtered = q
+          ? allAnns.filter(a => `${a.title || ''} ${a.instructions || ''}`.toLowerCase().includes(q))
+          : allAnns;
+        if (countEl) {
+          countEl.textContent = q
+            ? `Đang lọc: ${filtered.length}/${allAnns.length} thông báo`
+            : `Tổng cộng: ${allAnns.length} thông báo`;
+        }
+        if (!filtered.length) {
+          listEl.innerHTML = `<div class="md:col-span-2 bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">${allAnns.length ? 'Không tìm thấy thông báo nào khớp từ khóa.' : 'Chưa có thông báo nào được gửi. Bấm <strong>Tạo thông báo mới</strong> ở góc phải để bắt đầu.'}</div>`;
+          return;
+        }
+        listEl.innerHTML = filtered.map(a => {
+          const targets = state.users.filter(u => isAssignmentForStudent(a, u));
+          const readSubs = getTeacherSubmissionsForCount(state.submissions.filter(s => s.assignmentId === a.id));
+          const readIds = new Set(readSubs.map(s => s.studentId));
+          const readNames = targets.filter(u => readIds.has(u.id)).map(u => u.fullName);
+          const unreadNames = targets.filter(u => !readIds.has(u.id)).map(u => u.fullName);
+          const hasSpecific = Array.isArray(a.targetStudentIds) && a.targetStudentIds.length > 0;
+          const targetLabel = hasSpecific ? `${a.targetStudentIds.length} HS chỉ định` : 'Tất cả HS';
+          return `
+            <div data-ann-view="${escapeHtml(a.id)}" role="button" tabindex="0" class="group bg-white rounded-2xl border border-slate-200 hover:border-indigo-300 hover:shadow-md p-4 shadow-sm flex flex-col justify-between gap-3 cursor-pointer transition">
+              <div class="space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-bold uppercase tracking-wide shrink-0">Thông báo</span>
+                  <span class="text-[11px] text-slate-400 shrink-0">${a.createdAt ? escapeHtml(formatDateTime(a.createdAt)) : ''}</span>
+                </div>
+                <h3 class="font-bold text-sm text-slate-900 group-hover:text-indigo-700 leading-snug transition">${escapeHtml(a.title || 'Thông báo')}</h3>
+                ${a.instructions && a.instructions !== a.title ? `<p class="text-xs text-slate-600 whitespace-pre-line line-clamp-4 leading-relaxed">${escapeHtml(a.instructions)}</p>` : ''}
+                <div class="pt-1 space-y-1 text-[11px]">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold">${escapeHtml(targetLabel)}</span>
+                    <span class="px-2 py-0.5 rounded-full ${readSubs.length === targets.length && targets.length > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-50 text-amber-800 border border-amber-200'} font-bold">Đã xem: ${readSubs.length} / ${targets.length} HS</span>
+                  </div>
+                  ${targets.length > 0 ? `<div class="text-slate-500">
+                    ${readNames.length ? `<span class="text-emerald-700 font-medium">Đã đọc:</span> ${escapeHtml(readNames.join(', '))}` : ''}
+                    ${readNames.length && unreadNames.length ? ' · ' : ''}
+                    ${unreadNames.length ? `<span class="text-slate-500 font-medium">Chưa đọc:</span> ${escapeHtml(unreadNames.join(', '))}` : ''}
+                  </div>` : ''}
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 pt-2.5 border-t border-slate-100">
+                <button type="button" data-ann-edit="${escapeHtml(a.id)}" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition flex items-center gap-1">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Sửa
+                </button>
+                <button type="button" data-ann-dup="${escapeHtml(a.id)}" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition flex items-center gap-1">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> Nhân bản
+                </button>
+                <button type="button" data-ann-del="${escapeHtml(a.id)}" class="ml-auto p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Xóa thông báo">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('[data-ann-view]').forEach(card => {
+          card.addEventListener('click', (e) => {
+            if (e.target.closest('[data-ann-edit], [data-ann-dup], [data-ann-del]')) return;
+            openAnnouncementDetailModal(card.dataset.annView);
+          });
+          card.addEventListener('keydown', (e) => {
+            if (e.target.closest('button')) return;
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openAnnouncementDetailModal(card.dataset.annView);
+            }
+          });
+        });
+        listEl.querySelectorAll('[data-ann-edit]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openAnnouncementEditor(btn.dataset.annEdit);
+          });
+        });
+        listEl.querySelectorAll('[data-ann-dup]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            duplicateAnnouncement(btn.dataset.annDup);
+          });
+        });
+        listEl.querySelectorAll('[data-ann-del]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            deleteAnnouncementById(btn.dataset.annDel);
+          });
+        });
+      }
+
+      let activeAnnDetailId = null;
+
+      function openAnnouncementEditor(aid) {
+        closeAnnouncementDetailModal();
+        isCreatingNew = false;
+        selectedAssignmentId = aid;
+        editorDraft = null;
+        teacherTab = 'create';
+        renderTeacherView();
+        refreshIcons();
+        document.getElementById('inpAnnouncementTitle')?.focus();
+      }
+
+      function duplicateAnnouncement(aid) {
+        const orig = state.assignments.find(a => a.id === aid);
+        if (!orig) return;
+        closeAnnouncementDetailModal();
+        isCreatingNew = true;
+        selectedAssignmentId = null;
+        targetMode = (Array.isArray(orig.targetStudentIds) && orig.targetStudentIds.length > 0) ? 'students' : 'all';
+        editorDraft = {
+          id: 'asg_' + Date.now(),
+          teacherId: currentUser ? currentUser.id : '',
+          title: (orig.title || 'Thông báo') + ' (Bản sao)',
+          subject: '',
+          dueDate: '',
+          instructions: orig.instructions || '',
+          files: [],
+          answers: [],
+          targetClasses: [],
+          targetStudentIds: [...(orig.targetStudentIds || [])],
+          createdAt: new Date().toISOString()
+        };
+        teacherTab = 'create';
+        renderTeacherView();
+        refreshIcons();
+        document.getElementById('inpAnnouncementTitle')?.focus();
+        showToast('Đã tạo bản nháp nhân bản — kiểm tra rồi bấm Đăng thông báo.', 'info');
+      }
+
+      async function deleteAnnouncementById(aid) {
+        const ann = state.assignments.find(a => a.id === aid);
+        if (!confirm(`Bạn có chắc muốn xóa thông báo "${ann?.title || ''}"?`)) return;
+        setSyncing(true);
+        const { error } = await sb.from('assignments').delete().eq('id', aid);
+        setSyncing(false);
+        if (error) { showToast('Lỗi xóa thông báo: ' + error.message, 'error'); return; }
+        state.assignments = state.assignments.filter(a => a.id !== aid);
+        state.submissions = state.submissions.filter(s => s.assignmentId !== aid);
+        if (selectedAssignmentId === aid) {
+          selectedAssignmentId = null;
+          editorDraft = null;
+          isCreatingNew = true;
+        }
+        closeAnnouncementDetailModal();
+        updatePendingBadge();
+        renderTeacherAnnouncements();
+        refreshIcons();
+        showToast('Đã xóa thông báo.', 'info');
+      }
+
+      function closeAnnouncementDetailModal() {
+        activeAnnDetailId = null;
+        document.getElementById('annDetailModal')?.classList.add('hidden');
+      }
+
+      function openAnnouncementDetailModal(aid) {
+        const ann = state.assignments.find(a => a.id === aid);
+        if (!ann) return;
+        activeAnnDetailId = aid;
+        const targets = state.users.filter(u => isAssignmentForStudent(ann, u));
+        const readSubs = getTeacherSubmissionsForCount(state.submissions.filter(s => s.assignmentId === ann.id));
+        const readSubMap = new Map(readSubs.map(s => [s.studentId, s]));
+        const readStudents = targets.filter(u => readSubMap.has(u.id));
+        const unreadStudents = targets.filter(u => !readSubMap.has(u.id));
+        const hasSpecific = Array.isArray(ann.targetStudentIds) && ann.targetStudentIds.length > 0;
+
+        document.getElementById('annDetailDate').textContent = ann.createdAt ? `Đăng lúc: ${formatDateTime(ann.createdAt)}` : '';
+        document.getElementById('annDetailTitle').textContent = ann.title || 'Thông báo';
+        const bodyEl = document.getElementById('annDetailBody');
+        bodyEl.textContent = ann.instructions || '(Không có nội dung chi tiết)';
+        document.getElementById('annDetailTargetBadge').textContent = hasSpecific ? `Gửi riêng: ${ann.targetStudentIds.length} HS` : `Gửi tất cả (${targets.length} HS)`;
+        const readBadge = document.getElementById('annDetailReadBadge');
+        readBadge.textContent = `Đã xem: ${readStudents.length} / ${targets.length} HS`;
+        readBadge.className = `px-2.5 py-1 rounded-full font-bold ${readStudents.length === targets.length && targets.length > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-50 text-amber-800 border border-amber-200'}`;
+
+        const listBox = document.getElementById('annDetailReadList');
+        listBox.innerHTML = `
+          <div class="rounded-xl border border-emerald-100 bg-emerald-50/50 p-3 space-y-1.5">
+            <div class="text-xs font-bold text-emerald-800">Đã đọc (${readStudents.length})</div>
+            ${readStudents.length ? `<ul class="space-y-1">${readStudents.map(u => {
+              const sub = readSubMap.get(u.id);
+              const ts = sub?.submittedAt ? formatDateTime(sub.submittedAt) : '';
+              return `<li class="flex items-center justify-between gap-2 text-xs text-slate-700"><span class="font-medium truncate">${escapeHtml(u.fullName)}</span>${ts ? `<span class="text-[11px] text-emerald-700 shrink-0">${escapeHtml(ts)}</span>` : ''}</li>`;
+            }).join('')}</ul>` : `<p class="text-xs text-slate-400 italic">Chưa có học sinh nào xác nhận đọc.</p>`}
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-1.5">
+            <div class="text-xs font-bold text-slate-700">Chưa đọc (${unreadStudents.length})</div>
+            ${unreadStudents.length ? `<ul class="space-y-1">${unreadStudents.map(u => `<li class="flex items-center justify-between gap-2 text-xs text-slate-600"><span class="truncate">${escapeHtml(u.fullName)}</span><span class="px-1.5 py-0.5 rounded bg-slate-200/70 text-[10px] font-semibold text-slate-600 shrink-0">${escapeHtml(u.className || 'Chưa ghi lớp')}</span></li>`).join('')}</ul>` : `<p class="text-xs text-emerald-700 italic">Tất cả học sinh đã đọc.</p>`}
+          </div>
+        `;
+
+        document.getElementById('annDetailModal')?.classList.remove('hidden');
+        refreshIcons();
       }
 
       function renderTeacherAssignmentList() {
@@ -2102,7 +2380,7 @@
         }
 
         const mSubjSel = document.getElementById('selManageSubject');
-        const mSubjects = getDistinctSubjects(state.assignments);
+        const mSubjects = getDistinctSubjects(state.assignments.filter(a => !isAnnouncementAsg(a)));
         if (manageSubjectFilter !== 'ALL' && !mSubjects.includes(manageSubjectFilter)) manageSubjectFilter = 'ALL';
         if (mSubjSel) {
           mSubjSel.classList.toggle('hidden', mSubjects.length < 2);
@@ -2110,7 +2388,7 @@
             mSubjects.map(s => `<option value="${escapeHtml(s)}" ${manageSubjectFilter === s ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('');
         }
         const mMonthSel = document.getElementById('selManageMonth');
-        const mMonths = getDistinctMonths(state.assignments);
+        const mMonths = getDistinctMonths(state.assignments.filter(a => !isAnnouncementAsg(a)));
         if (manageMonthFilter !== 'ALL' && !mMonths.includes(manageMonthFilter)) manageMonthFilter = 'ALL';
         if (mMonthSel) {
           mMonthSel.innerHTML = `<option value="ALL" ${manageMonthFilter === 'ALL' ? 'selected' : ''}>Mọi tháng</option>` +
@@ -2122,7 +2400,6 @@
         if (mStatusSel) mStatusSel.value = manageStatusFilter;
         const hasManageFilters = Boolean(
           manageSearchQuery.trim() ||
-          manageKindFilter !== 'all' ||
           manageSubjectFilter !== 'ALL' ||
           manageMonthFilter !== 'ALL' ||
           manageStatusFilter !== 'all'
@@ -2139,6 +2416,7 @@
         let matchedTotal = 0;
 
         state.assignments.forEach(asg => {
+          if (isAnnouncementAsg(asg)) return;
           if (selectedStudentObj && !isAssignmentForStudent(asg, selectedStudentObj)) return;
           scopedTotal++;
 
@@ -2370,7 +2648,10 @@
             targetMode = 'all';
           }
         }
-        document.getElementById('editorTitle').textContent = isCreatingNew ? 'Giao bài tập mới' : 'Chỉnh sửa bài tập';
+        const isAnnForTitle = isAnnouncementAsg(editorDraft);
+        document.getElementById('editorTitle').textContent = isAnnForTitle
+          ? (isCreatingNew ? 'Tạo thông báo mới' : 'Chỉnh sửa thông báo')
+          : (isCreatingNew ? 'Giao bài tập mới' : 'Chỉnh sửa bài tập');
         document.getElementById('btnDeleteAssignment').classList.toggle('hidden', isCreatingNew);
         document.getElementById('inpTitle').value = editorDraft.title || '';
         document.getElementById('inpSubject').value = editorDraft.subject || '';
@@ -2380,11 +2661,6 @@
         if (dueTimeEl) dueTimeEl.value = dueParts.time;
         document.getElementById('inpInstructions').value = editorDraft.instructions || '';
         const isAnnDraft = isAnnouncementAsg(editorDraft);
-        document.querySelectorAll('.editor-kind-btn').forEach(btn => {
-          const active = (btn.dataset.editorKind === 'announcement') === isAnnDraft;
-          btn.className = `editor-kind-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition ${active ? (isAnnDraft ? 'bg-indigo-600 text-white' : 'bg-brand-600 text-white') : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'}`;
-        });
-        document.getElementById('editorKindHint')?.classList.toggle('hidden', !isAnnDraft);
         document.getElementById('editorAnnouncementSection')?.classList.toggle('hidden', !isAnnDraft);
         document.getElementById('editorHomeworkFields')?.classList.toggle('hidden', isAnnDraft);
         document.getElementById('editorTargetSection')?.classList.remove('hidden');
@@ -2395,9 +2671,11 @@
         document.getElementById('editorAnswerKeyTableSection')?.classList.toggle('hidden', isAnnDraft);
         const saveLbl = document.getElementById('btnSaveAssignmentLabel');
         if (saveLbl) saveLbl.textContent = isAnnDraft ? 'Đăng thông báo' : 'Lưu & Phát hành';
+        const annTitleInp = document.getElementById('inpAnnouncementTitle');
         const annInp = document.getElementById('inpAnnouncementText');
-        if (annInp && isAnnDraft) {
-          annInp.value = editorDraft.instructions || editorDraft.title || '';
+        if (isAnnDraft) {
+          if (annTitleInp) annTitleInp.value = editorDraft.title || '';
+          if (annInp) annInp.value = editorDraft.instructions || '';
         }
         document.getElementById('inpQuestionCount').value = editorDraft.answers.length || 1;
         renderTargetSelector();
@@ -3341,8 +3619,8 @@
               <button type="button" data-open-st-asg="${escapeHtml(a.id)}" class="text-left bg-white hover:bg-brand-50/40 rounded-2xl border border-slate-200 hover:border-brand-300 p-4 shadow-sm transition flex flex-col justify-between gap-3 group cursor-pointer">
                 <div class="space-y-1.5 w-full">
                   <div class="flex items-start justify-between gap-2">
-                    <span class="text-[11px] font-bold uppercase tracking-wide text-brand-600">${escapeHtml(a.subject || 'Bài tập')}</span>
-                    <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold shrink-0">${a.answers.length} câu</span>
+                    <span class="text-[11px] font-bold uppercase tracking-wide ${isAnnouncementAsg(a) ? 'text-indigo-600' : 'text-brand-600'}">${escapeHtml(isAnnouncementAsg(a) ? 'Thông báo' : (a.subject || 'Bài tập'))}</span>
+                    <span class="px-2 py-0.5 rounded-full ${isAnnouncementAsg(a) ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-100 text-slate-600'} text-[10px] font-bold shrink-0">${isAnnouncementAsg(a) ? escapeHtml(a.createdAt ? formatDateTime(a.createdAt) : 'Thông báo') : `${a.answers.length} câu`}</span>
                   </div>
                   <h3 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-brand-700 transition leading-snug">${escapeHtml(a.title)}</h3>
                   ${a.instructions ? `<p class="text-xs text-slate-500 line-clamp-2">${escapeHtml(a.instructions)}</p>` : ''}
@@ -3374,13 +3652,24 @@
         workspace.classList.remove('hidden');
 
         const asg = visibleAssignments.find(a => a.id === selectedStudentAssignmentId);
-        document.getElementById('stSubject').textContent = asg.subject || 'Bài tập';
+        const isAnn = isAnnouncementAsg(asg);
+        const stSubjEl = document.getElementById('stSubject');
+        stSubjEl.textContent = isAnn ? 'THÔNG BÁO' : (asg.subject || 'Bài tập');
+        stSubjEl.className = isAnn
+          ? 'text-xs font-bold text-indigo-600 uppercase tracking-wide'
+          : 'text-xs font-semibold text-brand-600 uppercase tracking-wide';
         document.getElementById('stTitle').textContent = asg.title;
         const dueEl = document.getElementById('stDueDate');
-        const isOverdue = !state.submissions.some(s => s.assignmentId === asg.id && s.studentId === currentUser.id) && isDueDateOverdue(asg.dueDate);
-        dueEl.textContent = asg.dueDate ? `Hạn: ${formatDueCountdown(asg.dueDate)}` : 'Không giới hạn';
-        dueEl.className = isOverdue ? 'px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 text-[11px] font-semibold shrink-0' : 'px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-medium shrink-0';
-        document.getElementById('stInstructions').textContent = asg.instructions || 'Không có ghi chú thêm.';
+        if (isAnn) {
+          dueEl.textContent = asg.createdAt ? `Đăng lúc: ${formatDateTime(asg.createdAt)}` : 'Thông báo chung';
+          dueEl.className = 'px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 text-[11px] font-semibold shrink-0';
+        } else {
+          const isOverdue = !state.submissions.some(s => s.assignmentId === asg.id && s.studentId === currentUser.id) && isDueDateOverdue(asg.dueDate);
+          dueEl.textContent = asg.dueDate ? `Hạn: ${formatDueCountdown(asg.dueDate)}` : 'Không giới hạn';
+          dueEl.className = isOverdue ? 'px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 text-[11px] font-semibold shrink-0' : 'px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-medium shrink-0';
+        }
+        document.getElementById('stInstructions').textContent = asg.instructions || (isAnn ? '' : 'Không có ghi chú thêm.');
+        document.getElementById('stPromptFilesSection')?.classList.toggle('hidden', isAnn);
 
         const fList = document.getElementById('stFilesList');
         const previewBox = document.getElementById('stFilePreviewBox');
@@ -3432,7 +3721,17 @@
 
         const existingSub = state.submissions.find(s => s.assignmentId === asg.id && s.studentId === currentUser.id);
         const resCard = document.getElementById('stResultCard');
-        if (existingSub) {
+        if (isAnn) {
+          resCard.classList.add('hidden');
+          summary.classList.remove('hidden');
+          if (existingSub) {
+            summary.className = 'px-3.5 py-2 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs sm:text-sm font-semibold flex items-center gap-2';
+            summary.innerHTML = `<span>Đã đọc thông báo</span>`;
+          } else {
+            summary.className = 'px-3.5 py-2 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-800 text-xs sm:text-sm font-semibold flex items-center gap-2';
+            summary.innerHTML = `<span>Thông báo chưa đọc</span>`;
+          }
+        } else if (existingSub) {
           const total = (existingSub.grades || []).reduce((sum, g) => sum + (Number(g?.score) || 0), 0);
           const max = asg.answers.reduce((sum, a) => sum + (Number(a.maxScore) || 0), 0);
           summary.classList.remove('hidden');
@@ -3451,8 +3750,6 @@
           summary.classList.add('hidden');
           resCard.classList.add('hidden');
         }
-
-        const isAnn = isAnnouncementAsg(asg);
         document.getElementById('stUploadSection').classList.toggle('hidden', isAnn);
         document.getElementById('stAnswerSection').classList.toggle('hidden', isAnn);
 
@@ -3464,7 +3761,7 @@
           submitBtnEl.classList.toggle('opacity-50', isRead);
           submitBtnEl.classList.toggle('cursor-not-allowed', isRead);
           submitBtnEl.querySelector('span').textContent = isRead ? 'Đã xác nhận đọc' : 'Đã đọc thông báo';
-          document.getElementById('stFilledCount').textContent = isRead ? 'Bạn đã đọc thông báo này' : 'Bấm nút bên phải để xác nhận đã đọc';
+          document.getElementById('stFilledCount').textContent = isRead ? `Đã đọc lúc: ${formatDateTime(existingSub.submittedAt)}` : 'Bấm nút bên phải để xác nhận đã đọc';
         } else {
           submitBtnEl.disabled = isLockedGraded;
           submitBtnEl.classList.toggle('opacity-50', isLockedGraded);
@@ -3520,6 +3817,7 @@
         }).join('');
 
         const updateFilled = () => {
+          if (isAnn) return;
           const inputs = [...ansWrap.querySelectorAll('.st-ans-input')];
           const filled = inputs.filter(x => x.value.trim().length > 0).length;
           document.getElementById('stFilledCount').textContent = `Đã điền ${filled}/${inputs.length} câu`;
@@ -3839,6 +4137,8 @@
           manageSubjectFilter = 'ALL';
           manageMonthFilter = 'ALL';
           manageStatusFilter = 'all';
+          annSearchQuery = '';
+          if (document.getElementById('inpAnnSearch')) document.getElementById('inpAnnSearch').value = '';
           gradeClassFilter = 'ALL';
           gradeStudentFilter = 'ALL';
           gradeSearchQuery = '';
@@ -3891,6 +4191,55 @@
           renderTeacherView();
           refreshIcons();
         });
+        document.getElementById('tTabAnnouncements')?.addEventListener('click', () => {
+          teacherTab = 'announcements';
+          renderTeacherView();
+          refreshIcons();
+        });
+        document.getElementById('btnNewAnnouncement')?.addEventListener('click', () => {
+          isCreatingNew = true;
+          selectedAssignmentId = null;
+          targetMode = 'all';
+          editorDraft = {
+            id: 'asg_' + Date.now(),
+            teacherId: currentUser ? currentUser.id : '',
+            title: '',
+            subject: '',
+            dueDate: '',
+            instructions: '',
+            files: [],
+            answers: [],
+            targetClasses: [],
+            targetStudentIds: [],
+            createdAt: new Date().toISOString()
+          };
+          teacherTab = 'create';
+          renderTeacherView();
+          refreshIcons();
+          document.getElementById('inpAnnouncementTitle')?.focus();
+        });
+        document.getElementById('inpAnnSearch')?.addEventListener('input', (e) => {
+          annSearchQuery = e.target.value || '';
+          renderTeacherAnnouncements();
+          refreshIcons();
+        });
+        document.getElementById('btnCloseAnnDetail')?.addEventListener('click', closeAnnouncementDetailModal);
+        document.getElementById('btnAnnDetailCloseFooter')?.addEventListener('click', closeAnnouncementDetailModal);
+        document.getElementById('annDetailModal')?.addEventListener('click', (e) => {
+          if (e.target.id === 'annDetailModal') closeAnnouncementDetailModal();
+        });
+        document.getElementById('btnAnnDetailEdit')?.addEventListener('click', () => {
+          if (activeAnnDetailId) openAnnouncementEditor(activeAnnDetailId);
+        });
+        document.getElementById('btnAnnDetailDup')?.addEventListener('click', () => {
+          if (activeAnnDetailId) duplicateAnnouncement(activeAnnDetailId);
+        });
+        document.getElementById('btnAnnDetailDel')?.addEventListener('click', () => {
+          if (activeAnnDetailId) deleteAnnouncementById(activeAnnDetailId);
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && activeAnnDetailId) closeAnnouncementDetailModal();
+        });
         document.getElementById('tTabStudents').addEventListener('click', () => {
           teacherTab = 'students';
           isCreatingNew = true;
@@ -3899,7 +4248,8 @@
           refreshIcons();
         });
         document.getElementById('btnBackFromEditor').addEventListener('click', () => {
-          teacherTab = 'manage';
+          const wasAnn = editorDraft && isAnnouncementAsg(editorDraft);
+          teacherTab = wasAnn ? 'announcements' : 'manage';
           isCreatingNew = true;
           editorDraft = null;
           renderTeacherView();
@@ -4156,7 +4506,13 @@
         document.getElementById('btnSaveAssignment').addEventListener('click', async () => {
           const isAnnDraft = isAnnouncementAsg(editorDraft);
           if (isAnnDraft) {
+            const annTitle = (document.getElementById('inpAnnouncementTitle')?.value || editorDraft.title || '').trim();
             const annText = (document.getElementById('inpAnnouncementText')?.value || editorDraft.instructions || '').trim();
+            if (!annTitle) {
+              showToast('Vui lòng nhập tiêu đề thông báo.', 'warning');
+              document.getElementById('inpAnnouncementTitle')?.focus();
+              return;
+            }
             if (!annText) {
               showToast('Vui lòng nhập nội dung thông báo.', 'warning');
               document.getElementById('inpAnnouncementText')?.focus();
@@ -4166,9 +4522,8 @@
               showToast('Vui lòng tick ít nhất 1 học sinh (hoặc chuyển sang chế độ Tất cả HS).', 'warning');
               return;
             }
-            const firstLine = annText.split(/\r?\n/).map(s => s.trim()).find(Boolean) || 'Thông báo';
+            editorDraft.title = annTitle;
             editorDraft.instructions = annText;
-            editorDraft.title = firstLine.length > 80 ? firstLine.slice(0, 77) + '...' : firstLine;
           } else {
             if (!editorDraft.title.trim()) {
               showToast('Vui lòng nhập tiêu đề bài tập.', 'warning');
@@ -4223,14 +4578,15 @@
             else state.assignments.unshift(mapped);
             isCreatingNew = false;
             selectedAssignmentId = mapped.id;
-            selectedGradeAssignmentId = mapped.id;
+            if (!isAnnDraft) selectedGradeAssignmentId = mapped.id;
             editorDraft = null;
-            teacherTab = 'manage';
+            teacherTab = isAnnDraft ? 'announcements' : 'manage';
+            updatePendingBadge();
             renderTeacherView();
             refreshIcons();
-            showToast('Đã lưu & giao bài tập thành công!', 'success');
+            showToast(isAnnDraft ? 'Đã đăng thông báo thành công!' : 'Đã lưu & giao bài tập thành công!', 'success');
           } catch (err) {
-            showToast('Lỗi lưu bài tập: ' + err.message, 'error');
+            showToast((isAnnDraft ? 'Lỗi đăng thông báo: ' : 'Lỗi lưu bài tập: ') + err.message, 'error');
           } finally {
             btn.disabled = false;
             setSyncing(false);
@@ -4240,7 +4596,11 @@
         document.getElementById('btnDeleteAssignment').addEventListener('click', async () => {
           if (isCreatingNew || !selectedAssignmentId) return;
           const asg = state.assignments.find(a => a.id === selectedAssignmentId);
-          if (!confirm(`Bạn có chắc muốn xóa bài tập "${asg?.title || ''}" và toàn bộ bài nộp liên quan?`)) return;
+          const isAnnDel = isAnnouncementAsg(asg);
+          const delMsg = isAnnDel
+            ? `Bạn có chắc muốn xóa thông báo "${asg?.title || ''}"?`
+            : `Bạn có chắc muốn xóa bài tập "${asg?.title || ''}" và toàn bộ bài nộp liên quan?`;
+          if (!confirm(delMsg)) return;
           setSyncing(true);
           const relatedSubs = state.submissions.filter(s => s.assignmentId === selectedAssignmentId);
           const { error } = await sb.from('assignments').delete().eq('id', selectedAssignmentId);
@@ -4255,9 +4615,9 @@
           selectedGradeAssignmentId = selectedAssignmentId;
           isCreatingNew = true;
           editorDraft = null;
-          teacherTab = 'manage';
+          teacherTab = isAnnouncementAsg(asg) ? 'announcements' : 'manage';
           renderAll();
-          showToast('Đã xóa bài tập.', 'info');
+          showToast(isAnnouncementAsg(asg) ? 'Đã xóa thông báo.' : 'Đã xóa bài tập.', 'info');
         });
 
         // Smart text-to-answer parser (supports 1.A 2.B, 1A 2B, Câu 1: ..., ABCD, tab/Excel, multi-line)
@@ -4920,31 +5280,13 @@
         });
       });
 
+      document.getElementById('inpAnnouncementTitle')?.addEventListener('input', (e) => {
+        if (!editorDraft) return;
+        editorDraft.title = e.target.value || '';
+      });
       document.getElementById('inpAnnouncementText')?.addEventListener('input', (e) => {
         if (!editorDraft) return;
-        const val = e.target.value || '';
-        editorDraft.instructions = val;
-        const firstLine = val.split(/\r?\n/).map(s => s.trim()).find(Boolean) || '';
-        editorDraft.title = firstLine.length > 80 ? firstLine.slice(0, 77) + '...' : firstLine;
-      });
-
-      document.querySelectorAll('.editor-kind-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          if (!editorDraft) return;
-          if (btn.dataset.editorKind === 'announcement') {
-            editorDraft._savedAnswersBackup = editorDraft.answers.length ? [...editorDraft.answers] : (editorDraft._savedAnswersBackup || []);
-            editorDraft.answers = [];
-          } else {
-            editorDraft.answers = (editorDraft._savedAnswersBackup && editorDraft._savedAnswersBackup.length)
-              ? [...editorDraft._savedAnswersBackup]
-              : Array.from({ length: 5 }, (_, i) => ({ index: i + 1, key: '', maxScore: 1 }));
-          }
-          renderAssignmentEditor();
-          refreshIcons();
-          if (btn.dataset.editorKind === 'announcement') {
-            document.getElementById('inpAnnouncementText')?.focus();
-          }
-        });
+        editorDraft.instructions = e.target.value || '';
       });
 
       document.getElementById('btnBrightness')?.addEventListener('click', () => {
