@@ -40,6 +40,38 @@
     }
     .animate-toast { animation: slideUp 0.2s ease-out; }
     .preview-zoom-wrap img { transition: transform 0.18s ease, width 0.15s ease; transform-origin: center center; }
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      background-color: #ffffff;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.6rem center;
+      background-size: 14px 14px;
+      padding-right: 2rem !important;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    select:hover {
+      border-color: #cbd5e1;
+      background-color: #f8fafc;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234f46e5' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    }
+    select:focus {
+      outline: none;
+      border-color: #6366f1;
+      background-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234f46e5' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    }
+    select option {
+      color: #1e293b;
+      background-color: #ffffff;
+      padding: 8px 10px;
+      font-weight: 500;
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
@@ -191,7 +223,22 @@
               <span>Tất cả bài đã giao</span>
             </button>
           </div>
-          <div id="manageStudentCardsBar" class="flex flex-wrap gap-2 pt-2 border-t border-slate-100"></div>
+          <div class="pt-2 border-t border-slate-100">
+            <button id="btnToggleStudentDrawer" type="button" aria-expanded="false" class="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-100/80 hover:border-slate-300 transition text-left">
+              <div class="flex items-center gap-2 min-w-0">
+                <i data-lucide="users" class="w-4 h-4 text-brand-600 shrink-0"></i>
+                <span id="studentDrawerLabel" class="text-xs sm:text-sm font-semibold text-slate-800 truncate">Chọn học sinh</span>
+                <span id="studentDrawerCount" class="px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700 text-[10px] font-bold shrink-0">0 HS</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0 text-[11px] font-semibold text-slate-500">
+                <span id="studentDrawerHint">Mở danh sách</span>
+                <i id="studentDrawerChevron" data-lucide="chevron-down" class="w-4 h-4 transition-transform duration-200"></i>
+              </div>
+            </button>
+            <div id="manageStudentCardsDrawer" class="hidden pt-2.5">
+              <div id="manageStudentCardsBar" class="flex flex-wrap gap-2 max-h-60 overflow-y-auto custom-scroll pr-1"></div>
+            </div>
+          </div>
         </div>
 
         <div id="manageStudentProfileCard" class="hidden bg-white rounded-2xl border border-brand-200 shadow-sm p-4 space-y-3">
@@ -221,6 +268,38 @@
           <div>
             <label for="inpTutorPrivateNote" class="block text-[11px] font-bold text-slate-600 mb-1">Ghi chú gia sư riêng (chỉ lưu trên trình duyệt này)</label>
             <textarea id="inpTutorPrivateNote" rows="2" placeholder="Ví dụ: Em còn yếu phần phương trình chứa tham số m, buổi tới ôn thêm..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"></textarea>
+          </div>
+        </div>
+
+        <!-- Compact Filter Bar for Long-Term Assignment Management -->
+        <div id="manageFilterBar" class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative flex-1 min-w-[180px]">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input id="inpManageSearch" type="text" placeholder="Tìm theo tên bài, môn, nội dung thông báo..." class="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+            </div>
+            <select id="selManageKind" aria-label="Lọc loại nội dung" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30">
+              <option value="all">Mọi loại</option>
+              <option value="homework">Chỉ bài tập</option>
+              <option value="announcement">Chỉ thông báo</option>
+            </select>
+            <select id="selManageSubject" aria-label="Lọc môn học" class="hidden px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30">
+              <option value="ALL">Mọi môn</option>
+            </select>
+            <select id="selManageMonth" aria-label="Lọc theo tháng" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30">
+              <option value="ALL">Mọi tháng</option>
+            </select>
+            <select id="selManageStatus" aria-label="Lọc trạng thái" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30">
+              <option value="all">Mọi trạng thái</option>
+              <option value="pending">Chờ chấm</option>
+              <option value="graded">Đã chấm xong</option>
+              <option value="none">Chưa có bài nộp</option>
+              <option value="overdue">Quá hạn</option>
+            </select>
+          </div>
+          <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500 px-0.5">
+            <span id="manageFilterResultCount">Hiển thị 0 bài</span>
+            <button id="btnManageResetFilters" type="button" class="hidden font-semibold text-brand-600 hover:text-brand-700 hover:underline transition">Xóa bộ lọc</button>
           </div>
         </div>
 
@@ -469,13 +548,23 @@
               </button>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button id="btnGradeShowAll" type="button" class="hidden text-xs font-semibold text-brand-600 hover:text-brand-700 hover:underline px-1 transition">Xóa lọc</button>
-              <select id="gradeClassSelect" aria-label="Lọc theo lớp" class="hidden w-40 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30">
+              <div class="relative w-44 sm:w-48">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input id="inpGradeSearch" type="text" placeholder="Tìm bài tập..." class="w-full pl-8 pr-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+              </div>
+              <select id="selGradeSubject" aria-label="Lọc theo môn" class="hidden px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30">
+                <option value="ALL">Mọi môn</option>
+              </select>
+              <select id="selGradeMonth" aria-label="Lọc theo tháng" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30">
+                <option value="ALL">Mọi tháng</option>
+              </select>
+              <select id="gradeClassSelect" aria-label="Lọc theo lớp" class="hidden w-36 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30">
                 <option value="ALL">Mọi lớp</option>
               </select>
-              <select id="gradeStudentSelect" aria-label="Lọc theo học sinh" class="w-44 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30">
+              <select id="gradeStudentSelect" aria-label="Lọc theo học sinh" class="w-40 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30">
                 <option value="ALL">Mọi học sinh</option>
               </select>
+              <button id="btnGradeShowAll" type="button" class="hidden text-xs font-semibold text-brand-600 hover:text-brand-700 hover:underline px-1 transition">Xóa lọc</button>
             </div>
           </div>
         </div>
@@ -884,8 +973,49 @@
       let studentTab = 'unsubmitted';
       let selectedStudentAssignmentId = null;
       let manageStudentFilter = 'ALL';
+      let manageStudentsDrawerOpen = false;
+      let manageSearchQuery = '';
+      let manageKindFilter = 'all';
+      let manageSubjectFilter = 'ALL';
+      let manageMonthFilter = 'ALL';
+      let manageStatusFilter = 'all';
       let gradeClassFilter = 'ALL';
       let gradeStudentFilter = 'ALL';
+      let gradeSearchQuery = '';
+      let gradeSubjectFilter = 'ALL';
+      let gradeMonthFilter = 'ALL';
+
+      function getAsgMonthKey(asg) {
+        const raw = (asg && asg.dueDate) ? asg.dueDate : (asg && asg.createdAt ? String(asg.createdAt).slice(0, 10) : '');
+        return /^\d{4}-\d{2}/.test(raw) ? raw.slice(0, 7) : '';
+      }
+      function formatMonthLabel(ym) {
+        if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return ym;
+        const [y, m] = ym.split('-');
+        return `Tháng ${m}/${y}`;
+      }
+      function getDistinctSubjects(list) {
+        const set = new Set();
+        (list || []).forEach(a => {
+          const s = String(a?.subject || '').trim();
+          if (s) set.add(s);
+        });
+        return Array.from(set).sort((a, b) => a.localeCompare(b, 'vi'));
+      }
+      function getDistinctMonths(list) {
+        const set = new Set();
+        (list || []).forEach(a => {
+          const ym = getAsgMonthKey(a);
+          if (ym) set.add(ym);
+        });
+        return Array.from(set).sort((a, b) => b.localeCompare(a));
+      }
+      function matchesAsgSearch(asg, query) {
+        const q = String(query || '').trim().toLowerCase();
+        if (!q) return true;
+        const hay = `${asg.title || ''} ${asg.subject || ''} ${asg.instructions || ''}`.toLowerCase();
+        return hay.includes(q);
+      }
       let targetMode = 'students';
       let selectedAssignmentId = null;
       let gradeFilter = 'all';
@@ -1635,6 +1765,7 @@
           cardsBar.querySelectorAll('[data-pick-student-card]').forEach(btn => {
             btn.addEventListener('click', () => {
               manageStudentFilter = btn.dataset.pickStudentCard;
+              manageStudentsDrawerOpen = false;
               renderTeacherAssignmentList();
               refreshIcons();
             });
@@ -1644,6 +1775,23 @@
         const selectedStudentObj = manageStudentFilter !== 'ALL'
           ? state.users.find(u => u.id === manageStudentFilter) || null
           : null;
+
+        const drawerEl = document.getElementById('manageStudentCardsDrawer');
+        const toggleBtn = document.getElementById('btnToggleStudentDrawer');
+        const drawerLbl = document.getElementById('studentDrawerLabel');
+        const drawerCnt = document.getElementById('studentDrawerCount');
+        const drawerHint = document.getElementById('studentDrawerHint');
+        const drawerChev = document.getElementById('studentDrawerChevron');
+        if (drawerEl) drawerEl.classList.toggle('hidden', !manageStudentsDrawerOpen);
+        if (toggleBtn) toggleBtn.setAttribute('aria-expanded', String(manageStudentsDrawerOpen));
+        if (drawerChev) drawerChev.style.transform = manageStudentsDrawerOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+        if (drawerHint) drawerHint.textContent = manageStudentsDrawerOpen ? 'Thu gọn' : 'Mở danh sách';
+        if (drawerCnt) drawerCnt.textContent = `${sortedStudents.length} HS`;
+        if (drawerLbl) {
+          drawerLbl.textContent = selectedStudentObj
+            ? `Đang xem: ${selectedStudentObj.fullName}${selectedStudentObj.className ? ' (' + selectedStudentObj.className + ')' : ''}`
+            : 'Danh sách học sinh';
+        }
 
         if (selectedStudentObj) {
           profileCard.classList.remove('hidden');
@@ -1723,15 +1871,68 @@
           return;
         }
 
+        const mSubjSel = document.getElementById('selManageSubject');
+        const mSubjects = getDistinctSubjects(state.assignments);
+        if (manageSubjectFilter !== 'ALL' && !mSubjects.includes(manageSubjectFilter)) manageSubjectFilter = 'ALL';
+        if (mSubjSel) {
+          mSubjSel.classList.toggle('hidden', mSubjects.length < 2);
+          mSubjSel.innerHTML = `<option value="ALL" ${manageSubjectFilter === 'ALL' ? 'selected' : ''}>Mọi môn</option>` +
+            mSubjects.map(s => `<option value="${escapeHtml(s)}" ${manageSubjectFilter === s ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('');
+        }
+        const mMonthSel = document.getElementById('selManageMonth');
+        const mMonths = getDistinctMonths(state.assignments);
+        if (manageMonthFilter !== 'ALL' && !mMonths.includes(manageMonthFilter)) manageMonthFilter = 'ALL';
+        if (mMonthSel) {
+          mMonthSel.innerHTML = `<option value="ALL" ${manageMonthFilter === 'ALL' ? 'selected' : ''}>Mọi tháng</option>` +
+            mMonths.map(ym => `<option value="${escapeHtml(ym)}" ${manageMonthFilter === ym ? 'selected' : ''}>${escapeHtml(formatMonthLabel(ym))}</option>`).join('');
+        }
+        const mKindSel = document.getElementById('selManageKind');
+        if (mKindSel) mKindSel.value = manageKindFilter;
+        const mStatusSel = document.getElementById('selManageStatus');
+        if (mStatusSel) mStatusSel.value = manageStatusFilter;
+        const hasManageFilters = Boolean(
+          manageSearchQuery.trim() ||
+          manageKindFilter !== 'all' ||
+          manageSubjectFilter !== 'ALL' ||
+          manageMonthFilter !== 'ALL' ||
+          manageStatusFilter !== 'all'
+        );
+        document.getElementById('btnManageResetFilters')?.classList.toggle('hidden', !hasManageFilters);
+
         const groups = {};
         const addToGroup = (gName, asg) => {
           if (!groups[gName]) groups[gName] = [];
           groups[gName].push(asg);
         };
         const todayStr = getTodayLocalStr();
+        let scopedTotal = 0;
+        let matchedTotal = 0;
+
         state.assignments.forEach(asg => {
+          if (selectedStudentObj && !isAssignmentForStudent(asg, selectedStudentObj)) return;
+          scopedTotal++;
+
+          if (manageKindFilter === 'homework' && isAnnouncementAsg(asg)) return;
+          if (manageKindFilter === 'announcement' && !isAnnouncementAsg(asg)) return;
+          if (!matchesAsgSearch(asg, manageSearchQuery)) return;
+          if (manageSubjectFilter !== 'ALL' && String(asg.subject || '').trim() !== manageSubjectFilter) return;
+          if (manageMonthFilter !== 'ALL' && getAsgMonthKey(asg) !== manageMonthFilter) return;
+
+          if (manageStatusFilter !== 'all') {
+            if (isAnnouncementAsg(asg)) return;
+            const subsForStatus = getTeacherSubmissionsForCount(state.submissions.filter(s => s.assignmentId === asg.id));
+            const targetSubs = selectedStudentObj ? subsForStatus.filter(s => s.studentId === selectedStudentObj.id) : subsForStatus;
+            const gradedCnt = targetSubs.filter(s => s.status === 'graded').length;
+            const pendingCnt = targetSubs.length - gradedCnt;
+            const isOverdue = asg.dueDate && asg.dueDate < todayStr && targetSubs.length === 0;
+            if (manageStatusFilter === 'pending' && pendingCnt <= 0) return;
+            if (manageStatusFilter === 'graded' && !(targetSubs.length > 0 && pendingCnt === 0)) return;
+            if (manageStatusFilter === 'none' && targetSubs.length > 0) return;
+            if (manageStatusFilter === 'overdue' && !isOverdue) return;
+          }
+
+          matchedTotal++;
           if (selectedStudentObj) {
-            if (!isAssignmentForStudent(asg, selectedStudentObj)) return;
             const grpLabel = `Bài giao cho: ${selectedStudentObj.fullName}${selectedStudentObj.className ? ' (' + selectedStudentObj.className + ')' : ''}`;
             addToGroup(grpLabel, asg);
             return;
@@ -1746,20 +1947,42 @@
           }
         });
 
+        const countEl = document.getElementById('manageFilterResultCount');
+        if (countEl) {
+          countEl.textContent = hasManageFilters
+            ? `Đang lọc: ${matchedTotal}/${scopedTotal} mục`
+            : `Tổng cộng: ${scopedTotal} mục`;
+        }
+
         const groupNames = Object.keys(groups);
         if (!groupNames.length) {
-          list.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">${selectedStudentObj ? `Học sinh <strong>${escapeHtml(selectedStudentObj.fullName)}</strong> chưa được giao bài tập nào.` : 'Không có bài tập nào trong nhóm lọc này.'}</div>`;
+          list.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">${hasManageFilters ? 'Không tìm thấy bài tập/thông báo nào khớp bộ lọc. Hãy thử đổi từ khóa hoặc bấm <strong>Xóa bộ lọc</strong>.' : (selectedStudentObj ? `Học sinh <strong>${escapeHtml(selectedStudentObj.fullName)}</strong> chưa được giao bài tập nào.` : 'Không có bài tập nào trong nhóm lọc này.')}</div>`;
           return;
         }
 
-        list.innerHTML = groupNames.map(gName => `
+        const getManageSortRank = (asg) => {
+          if (isAnnouncementAsg(asg)) return 1;
+          const subs = getTeacherSubmissionsForCount(state.submissions.filter(s => s.assignmentId === asg.id));
+          if (selectedStudentObj) {
+            const stSub = subs.find(s => s.studentId === selectedStudentObj.id);
+            if (!stSub) return 1;
+            return stSub.status === 'graded' ? 2 : 0;
+          }
+          if (!subs.length) return 1;
+          const hasPending = subs.some(s => s.status !== 'graded');
+          return hasPending ? 0 : 2;
+        };
+
+        list.innerHTML = groupNames.map(gName => {
+          const sortedGroup = [...groups[gName]].sort((a, b) => getManageSortRank(a) - getManageSortRank(b));
+          return `
           <div class="space-y-2.5">
             <div class="flex items-center gap-2 px-1">
               <span class="text-xs font-bold uppercase tracking-wider text-slate-700">${escapeHtml(gName)}</span>
-              <span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px] font-bold">${groups[gName].length} bài</span>
+              <span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px] font-bold">${sortedGroup.length} bài</span>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              ${groups[gName].map(asg => {
+              ${sortedGroup.map(asg => {
                 const subs = getTeacherSubmissionsForCount(state.submissions.filter(s => s.assignmentId === asg.id));
                 const gradedCount = subs.filter(s => s.status === 'graded').length;
                 const pendingCount = subs.length - gradedCount;
@@ -1823,7 +2046,8 @@
               }).join('')}
             </div>
           </div>
-        `).join('');
+        `;
+        }).join('');
 
         list.querySelectorAll('[data-goto-grade]').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -2140,7 +2364,23 @@
         const gSelectedStudentObj = gradeStudentFilter !== 'ALL'
           ? state.users.find(u => u.id === gradeStudentFilter) || null
           : null;
-        const hasActiveFilter = gradeClassFilter !== 'ALL' || gradeStudentFilter !== 'ALL' || gradeFilter !== 'all';
+        const hwAll = state.assignments.filter(a => !isAnnouncementAsg(a));
+        const gSubjSel = document.getElementById('selGradeSubject');
+        const gSubjects = getDistinctSubjects(hwAll);
+        if (gradeSubjectFilter !== 'ALL' && !gSubjects.includes(gradeSubjectFilter)) gradeSubjectFilter = 'ALL';
+        if (gSubjSel) {
+          gSubjSel.classList.toggle('hidden', gSubjects.length < 2);
+          gSubjSel.innerHTML = `<option value="ALL" ${gradeSubjectFilter === 'ALL' ? 'selected' : ''}>Mọi môn</option>` +
+            gSubjects.map(s => `<option value="${escapeHtml(s)}" ${gradeSubjectFilter === s ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('');
+        }
+        const gMonthSel = document.getElementById('selGradeMonth');
+        const gMonths = getDistinctMonths(hwAll);
+        if (gradeMonthFilter !== 'ALL' && !gMonths.includes(gradeMonthFilter)) gradeMonthFilter = 'ALL';
+        if (gMonthSel) {
+          gMonthSel.innerHTML = `<option value="ALL" ${gradeMonthFilter === 'ALL' ? 'selected' : ''}>Mọi tháng</option>` +
+            gMonths.map(ym => `<option value="${escapeHtml(ym)}" ${gradeMonthFilter === ym ? 'selected' : ''}>${escapeHtml(formatMonthLabel(ym))}</option>`).join('');
+        }
+        const hasActiveFilter = gradeClassFilter !== 'ALL' || gradeStudentFilter !== 'ALL' || gradeFilter !== 'all' || Boolean(gradeSearchQuery.trim()) || gradeSubjectFilter !== 'ALL' || gradeMonthFilter !== 'ALL';
         showAllBtn.classList.toggle('hidden', !hasActiveFilter);
 
         if (selectedGradeAssignmentId && !state.assignments.some(a => a.id === selectedGradeAssignmentId)) {
@@ -2171,6 +2411,9 @@
 
           const scopedAssignments = state.assignments.filter(a => {
             if (isAnnouncementAsg(a)) return false;
+            if (!matchesAsgSearch(a, gradeSearchQuery)) return false;
+            if (gradeSubjectFilter !== 'ALL' && String(a.subject || '').trim() !== gradeSubjectFilter) return false;
+            if (gradeMonthFilter !== 'ALL' && getAsgMonthKey(a) !== gradeMonthFilter) return false;
             if (gSelectedStudentObj) return isAssignmentForStudent(a, gSelectedStudentObj);
             const hasClasses = a.targetClasses && a.targetClasses.length > 0;
             const hasStudents = a.targetStudentIds && a.targetStudentIds.length > 0;
@@ -2198,6 +2441,8 @@
           let filtered = enriched;
           if (gradeFilter === 'pending') filtered = enriched.filter(x => x.bucket === 'pending');
           if (gradeFilter === 'graded') filtered = enriched.filter(x => x.bucket === 'graded');
+          const bucketRank = { pending: 0, none: 1, graded: 2 };
+          filtered = [...filtered].sort((a, b) => (bucketRank[a.bucket] ?? 1) - (bucketRank[b.bucket] ?? 1));
 
           if (!filtered.length) {
             asgPanel.classList.add('hidden');
@@ -2323,7 +2568,8 @@
           emptyEl.classList.add('hidden');
           subPanel.classList.remove('hidden');
           const maxScore = asg.answers.reduce((sum, a) => sum + (Number(a.maxScore) || 0), 0);
-          subPanel.innerHTML = subs.map(s => {
+          const sortedSubs = [...subs].sort((a, b) => (a.status === 'graded' ? 1 : 0) - (b.status === 'graded' ? 1 : 0));
+          subPanel.innerHTML = sortedSubs.map(s => {
             const stObj = state.users.find(u => u.id === s.studentId);
             const classLabel = stObj?.className ? stObj.className : '';
             const total = (s.grades || []).reduce((sum, g) => sum + (Number(g?.score) || 0), 0);
@@ -3293,9 +3539,20 @@
           selectedSubmissionId = null;
           selectedStudentAssignmentId = null;
           manageStudentFilter = 'ALL';
+          manageStudentsDrawerOpen = false;
+          manageSearchQuery = '';
+          manageKindFilter = 'all';
+          manageSubjectFilter = 'ALL';
+          manageMonthFilter = 'ALL';
+          manageStatusFilter = 'all';
           gradeClassFilter = 'ALL';
           gradeStudentFilter = 'ALL';
+          gradeSearchQuery = '';
+          gradeSubjectFilter = 'ALL';
+          gradeMonthFilter = 'ALL';
           gradeFilter = 'all';
+          if (document.getElementById('inpManageSearch')) document.getElementById('inpManageSearch').value = '';
+          if (document.getElementById('inpGradeSearch')) document.getElementById('inpGradeSearch').value = '';
           gradingViewMode = 'student';
           selectedPreviewFileIdx = 0;
           selectedKeyFileIdx = 0;
@@ -3429,8 +3686,14 @@
           showToast(`Đã tạo tài khoản cho ${fullName} (${username}).`, 'success');
         });
 
+        document.getElementById('btnToggleStudentDrawer')?.addEventListener('click', () => {
+          manageStudentsDrawerOpen = !manageStudentsDrawerOpen;
+          renderTeacherAssignmentList();
+          refreshIcons();
+        });
         document.getElementById('btnManageShowAll').addEventListener('click', () => {
           manageStudentFilter = 'ALL';
+          manageStudentsDrawerOpen = false;
           renderTeacherAssignmentList();
           refreshIcons();
         });
@@ -3817,10 +4080,76 @@
         document.getElementById('btnAiGrade').addEventListener('click', runAiGradeSubmission);
 
         // Grading controls
+        // Manage assignment filter controls
+        document.getElementById('inpManageSearch')?.addEventListener('input', (e) => {
+          manageSearchQuery = e.target.value || '';
+          renderTeacherAssignmentList();
+          refreshIcons();
+        });
+        document.getElementById('selManageKind')?.addEventListener('change', (e) => {
+          manageKindFilter = e.target.value;
+          renderTeacherAssignmentList();
+          refreshIcons();
+        });
+        document.getElementById('selManageSubject')?.addEventListener('change', (e) => {
+          manageSubjectFilter = e.target.value;
+          renderTeacherAssignmentList();
+          refreshIcons();
+        });
+        document.getElementById('selManageMonth')?.addEventListener('change', (e) => {
+          manageMonthFilter = e.target.value;
+          renderTeacherAssignmentList();
+          refreshIcons();
+        });
+        document.getElementById('selManageStatus')?.addEventListener('change', (e) => {
+          manageStatusFilter = e.target.value;
+          renderTeacherAssignmentList();
+          refreshIcons();
+        });
+        document.getElementById('btnManageResetFilters')?.addEventListener('click', () => {
+          manageSearchQuery = '';
+          manageKindFilter = 'all';
+          manageSubjectFilter = 'ALL';
+          manageMonthFilter = 'ALL';
+          manageStatusFilter = 'all';
+          const sEl = document.getElementById('inpManageSearch');
+          if (sEl) sEl.value = '';
+          renderTeacherAssignmentList();
+          refreshIcons();
+        });
+
+        // Grading search, subject & month filters
+        document.getElementById('inpGradeSearch')?.addEventListener('input', (e) => {
+          gradeSearchQuery = e.target.value || '';
+          selectedGradeAssignmentId = null;
+          selectedSubmissionId = null;
+          renderGradingView();
+          refreshIcons();
+        });
+        document.getElementById('selGradeSubject')?.addEventListener('change', (e) => {
+          gradeSubjectFilter = e.target.value;
+          selectedGradeAssignmentId = null;
+          selectedSubmissionId = null;
+          renderGradingView();
+          refreshIcons();
+        });
+        document.getElementById('selGradeMonth')?.addEventListener('change', (e) => {
+          gradeMonthFilter = e.target.value;
+          selectedGradeAssignmentId = null;
+          selectedSubmissionId = null;
+          renderGradingView();
+          refreshIcons();
+        });
+
         document.getElementById('btnGradeShowAll').addEventListener('click', () => {
           gradeClassFilter = 'ALL';
           gradeStudentFilter = 'ALL';
+          gradeSearchQuery = '';
+          gradeSubjectFilter = 'ALL';
+          gradeMonthFilter = 'ALL';
           gradeFilter = 'all';
+          const gsEl = document.getElementById('inpGradeSearch');
+          if (gsEl) gsEl.value = '';
           selectedGradeAssignmentId = null;
           selectedSubmissionId = null;
           renderGradingView();
